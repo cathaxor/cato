@@ -152,7 +152,7 @@ int UpdateManager::compareVersions(const std::string& vA, const std::string& vB)
 bool UpdateManager::downloadUrlToString(const std::wstring& url, std::string& outBody) {
     outBody.clear();
     HINTERNET hInternet = InternetOpenW(
-        L"Cato-Desktop-Companion/1.3.1",
+        L"Cato-Desktop-Companion/1.3.2",
         INTERNET_OPEN_TYPE_PRECONFIG,
         NULL,
         NULL,
@@ -176,6 +176,18 @@ bool UpdateManager::downloadUrlToString(const std::wstring& url, std::string& ou
     if (!hUrl) {
         InternetCloseHandle(hInternet);
         return false;
+    }
+
+    // Verify HTTP 200 status so 403 rate-limit / 404 / 5xx errors never masquerade as valid JSON
+    DWORD statusCode = 0;
+    DWORD statusSize = sizeof(statusCode);
+    DWORD statusIdx = 0;
+    if (HttpQueryInfoW(hUrl, HTTP_QUERY_STATUS_CODE | HTTP_QUERY_FLAG_NUMBER, &statusCode, &statusSize, &statusIdx)) {
+        if (statusCode != 200) {
+            InternetCloseHandle(hUrl);
+            InternetCloseHandle(hInternet);
+            return false;
+        }
     }
 
     char buffer[4096];
@@ -438,7 +450,7 @@ void UpdateManager::workerDownloadUpdate() {
     std::wstring targetPath = updatesDir + L"\\" + utf8ToWide(fileName);
 
     HINTERNET hInternet = InternetOpenW(
-        L"Cato-Desktop-Companion/1.3.1",
+        L"Cato-Desktop-Companion/1.3.2",
         INTERNET_OPEN_TYPE_PRECONFIG,
         NULL,
         NULL,
@@ -448,6 +460,10 @@ void UpdateManager::workerDownloadUpdate() {
         m_status.store(UpdateStatus::DownloadFailed);
         return;
     }
+
+    DWORD timeoutMs = 20000;
+    InternetSetOptionW(hInternet, INTERNET_OPTION_CONNECT_TIMEOUT, &timeoutMs, sizeof(timeoutMs));
+    InternetSetOptionW(hInternet, INTERNET_OPTION_RECEIVE_TIMEOUT, &timeoutMs, sizeof(timeoutMs));
 
     std::wstring wUrl = utf8ToWide(downloadUrl);
     HINTERNET hUrl = InternetOpenUrlW(
@@ -462,6 +478,18 @@ void UpdateManager::workerDownloadUpdate() {
         InternetCloseHandle(hInternet);
         m_status.store(UpdateStatus::DownloadFailed);
         return;
+    }
+
+    DWORD statusCode = 0;
+    DWORD statusSize = sizeof(statusCode);
+    DWORD statusIdx = 0;
+    if (HttpQueryInfoW(hUrl, HTTP_QUERY_STATUS_CODE | HTTP_QUERY_FLAG_NUMBER, &statusCode, &statusSize, &statusIdx)) {
+        if (statusCode != 200) {
+            InternetCloseHandle(hUrl);
+            InternetCloseHandle(hInternet);
+            m_status.store(UpdateStatus::DownloadFailed);
+            return;
+        }
     }
 
     DWORD contentLength = 0;
@@ -663,12 +691,11 @@ bool UpdateManager::launchInstaller() {
         << "timeout /t 2 /nobreak > nul\r\n"
         << ":waitloop\r\n"
         << "tasklist /FI \"PID eq " << curPid << "\" 2>nul | find \"" << curPid << "\" > nul\r\n"
-        << "if not errorlevel 1 (\r\n"
-        << "    set /a RETRIES+=1\r\n"
-        << "    if !RETRIES! GEQ 30 goto proceed\r\n"
-        << "    timeout /t 1 /nobreak > nul\r\n"
-        << "    goto waitloop\r\n"
-        << ")\r\n"
+        << "if errorlevel 1 goto proceed\r\n"
+        << "set /a RETRIES+=1\r\n"
+        << "if %RETRIES% GEQ 30 goto proceed\r\n"
+        << "timeout /t 1 /nobreak > nul\r\n"
+        << "goto waitloop\r\n"
         << ":proceed\r\n"
         << "copy /Y \"" << curExeUtf8 << "\" \"" << curExeUtf8 << ".bak\" > nul\r\n"
         << "copy /Y \"" << dlPathUtf8 << "\" \"" << curExeUtf8 << "\" > nul\r\n"
@@ -686,7 +713,8 @@ bool UpdateManager::launchInstaller() {
     si.dwFlags = STARTF_USESHOWWINDOW;
     si.wShowWindow = SW_HIDE;
 
-    std::wstring cmd = L"cmd.exe /V:ON /C \"" + batchPath + L"\"";
+    // Avoid /V:ON so Windows paths containing '!' are never corrupted by delayed expansion
+    std::wstring cmd = L"cmd.exe /C \"" + batchPath + L"\"";
     std::vector<WCHAR> cmdBuf(cmd.begin(), cmd.end());
     cmdBuf.push_back(0);
 

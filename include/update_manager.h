@@ -103,7 +103,7 @@ private:
     std::atomic<size_t> m_bytesDownloaded{0};
     std::atomic<size_t> m_totalBytes{0};
 
-    std::string m_currentVersion = "1.3.1";
+    std::string m_currentVersion = "1.3.2";
     UpdateReleaseInfo m_releaseInfo;
     std::wstring m_downloadedFilePath;
     std::wstring m_statusCustomMsg;

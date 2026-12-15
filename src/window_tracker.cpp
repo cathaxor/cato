@@ -259,13 +259,21 @@ bool WindowTracker::evaluateCandidate(
     return true;
 }
 
+static std::string wideToUtf8Log(const std::wstring& ws) {
+    if (ws.empty()) return "";
+    int len = WideCharToMultiByte(CP_UTF8, 0, ws.c_str(), (int)ws.size(), NULL, 0, NULL, NULL);
+    if (len <= 0) return "";
+    std::string out(len, '\0');
+    WideCharToMultiByte(CP_UTF8, 0, ws.c_str(), (int)ws.size(), out.data(), len, NULL, NULL);
+    return out;
+}
+
 bool WindowTracker::getActiveWindowLedge(const std::vector<HWND>& excludeHwnds, WindowLedge& outLedge) {
     HWND fg = GetForegroundWindow();
     std::string reason;
     if (evaluateCandidate(fg, excludeHwnds, outLedge, reason)) {
         if (g_lastLoggedTarget != outLedge.hwnd) {
-            std::string pName;
-            for (wchar_t wc : outLedge.processName) { pName.push_back(static_cast<char>(wc & 0x7F)); }
+            std::string pName = wideToUtf8Log(outLedge.processName);
             std::ostringstream ss;
             ss << "[WindowTracker] Active window acquired: HWND 0x" << std::hex << (uintptr_t)outLedge.hwnd
                << std::dec << " [" << pName << "] at [" << outLedge.rect.left << ", "
@@ -282,8 +290,7 @@ bool WindowTracker::getActiveWindowLedge(const std::vector<HWND>& excludeHwnds, 
             DWORD pid = 0;
             GetWindowThreadProcessId(fg, &pid);
             std::wstring proc = getProcessName(pid);
-            std::string pName;
-            for (wchar_t wc : proc) { pName.push_back(static_cast<char>(wc & 0x7F)); }
+            std::string pName = wideToUtf8Log(proc);
             std::ostringstream ss;
             ss << "[WindowTracker] Active window rejected: HWND 0x" << std::hex << (uintptr_t)fg
                << std::dec << " [" << pName << "]: " << reason;

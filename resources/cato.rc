@@ -7,8 +7,8 @@ IDI_APP_ICON ICON "cato.ico"
 // Standard Windows Version Resource
 // ---------------------------------------------------------------------------
 1 VERSIONINFO
-FILEVERSION     1,3,1,0
-PRODUCTVERSION  1,3,1,0
+FILEVERSION     1,3,2,0
+PRODUCTVERSION  1,3,2,0
 FILEFLAGSMASK   0x3fL
 #ifdef _DEBUG
 FILEFLAGS       0x1L
@@ -25,12 +25,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName",      "Abdur Rahaman Abdulla (CatHaxor)"
             VALUE "FileDescription",  "Cato - Desktop Cat Companion"
-            VALUE "FileVersion",      "1.3.1.0"
+            VALUE "FileVersion",      "1.3.2.0"
             VALUE "InternalName",     "Cato"
             VALUE "LegalCopyright",   "Copyright (C) 2026 Abdur Rahaman Abdulla (CatHaxor)"
             VALUE "OriginalFilename", "Cato.exe"
             VALUE "ProductName",      "Cato"
-            VALUE "ProductVersion",   "1.3.1.0"
+            VALUE "ProductVersion",   "1.3.2.0"
         END
     END
     BLOCK "VarFileInfo"

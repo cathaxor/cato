@@ -1,13 +1,36 @@
-# CATO v1.3.1 — HARDENED SECURITY, STABILITY & ROYAL ACCESSORIES EDITION
+# CATO v1.3.2 — SMOOTH GLASS UI & FINAL HARDENING EDITION
 
 ## 🐾 Release Overview
-- **Tag**: `v1.3.1`
-- **Release Title**: `Cato v1.3.1 — Hardened Security, Stability & Royal Accessories Release`
+- **Tag**: `v1.3.2`
+- **Release Title**: `Cato v1.3.2 — Smooth Glass UI & Final Hardening Release`
 - **Release Date**: December 15, 2026
 - **Developer**: Abdur Rahaman Abdulla (CatHaxor)
 - **Target OS**: Windows 10 / 11 (64-bit)
-- **Tech Stack**: Native C++20, Win32 API, Hardware-Accelerated OpenGL, MultiThreaded MSVC Static Runtime (`/MT`)
-- **Status**: **VERIFIED & RELEASE READY** (0 Warnings, 0 Errors, 20/20 Test Suites Passing)
+- **Tech Stack**: Native C++20, Win32 API, Hardware-Accelerated OpenGL (+ CPU Software Fallback), MultiThreaded MSVC Static Runtime (`/MT`)
+- **Status**: **VERIFIED & RELEASE READY** (0 `/W4` Warnings, 0 MSVC `/analyze` Project Warnings, 64/64 Frame Dumps + Live UI Verified)
+
+---
+
+## ✨ What's New in v1.3.2 — Smoothness Overhaul, Modern Glass UI & Final Bug Fixes
+
+### 1. ⚡ Silky-Smooth 60 FPS Motion & Zero-Churn Performance
+- **1 ms Windows Timer Resolution**: Requests `timeBeginPeriod(1)` on startup and restores cleanly with `timeEndPeriod(1)` on exit, eliminating default 15.625 ms Windows timer jitter for locked 60 FPS animation pacing.
+- **Reduced DWM Compositor Overhead**: Throttled periodic `HWND_TOPMOST` re-assertion from 15×/sec to ~2×/sec (while preserving instant elevation on every foreground change via `WinEventHook`).
+- **Symmetric Multi-Monitor Rendering**: Switched window coordinates to `std::lround` so gliding across negative secondary-monitor coordinates has zero 1-pixel truncation stutter.
+- **Mid-Air Dismount & Floor-Drop Gravity Fix**: Re-engages gravity seamlessly if Cato dismounts from a perched window (`Run` / `Walk`) or if the monitor work-area floor drops (taskbar hide / taller display), plus replaced the final raw `std::clamp` with `safeClamp`.
+
+### 2. 🎨 Modern Glass UI Upgrade (Settings & About)
+- **True-RGB Theme Palettes Fixed**: Corrected RGB/BGR swapped `COLORREF`s across all 4 themes (`Pixel Dark`, `Pixel Light`, `Midnight Blue`, `Cyberpunk Neon`) with synchronized dark/light Windows titlebars applied before showing windows.
+- **Live Animated Companion & Custom Skin Preview**: Added an animated preview stage in **Skins & Looks** that renders breeds, accessories, opacity, night tint, AND validated custom PNG skins in real time, plus an Installed Custom Skins picker with `Refresh Skins`.
+- **Smooth Inertia Scrolling & Full Polish**: Added eased 60 FPS mouse-wheel, track-click, and keyboard (`Up`/`Down`/`PgUp`/`PgDn`/`Home`/`End`) scrolling with auto-stop idle timer, instant scroll-clamp repaint on resize, glowing active tab indicator, `IDC_HAND` hover cursors, emerald live status bar with active theme/FPS pill, and zero sidebar footer overlap.
+- **All 11 Previously Missing Settings Controls Rendered**: Exposed `Only Follow When Visible`, `Emotion Duration`, `Day/Night Start Hours`, and `Idle Animations`, and cleaned up 15 dead control IDs (0 unrendered/dead controls).
+- **Theme-Synced Glass About Dialog**: Rebuilt `About Cato` with theme-aware glass cards, custom hover buttons, DPI scaling, and `DT_NOPREFIX` (`Play & be happy :)`).
+
+### 3. 🛡️ Second- & Third-Pass Audit Hardening
+- **CPU Software Renderer Fallback**: `GLRenderer` automatically falls back to crisp nearest-neighbor CPU compositing when WGL/OpenGL context creation fails (e.g., RDP/VM environments).
+- **Crash-Safe Atomic Config Saves**: `AppConfig::save()` writes to a temporary file and atomically swaps via `MoveFileExW(..., MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)` and properly strips outer JSON quotes.
+- **Hardened Updater & Batch Helper**: Validates HTTP `200` status codes (preventing HTTP 403 rate limits from falsely reporting "Up to Date"), adds 20-second download timeouts, removes `/V:ON` delayed expansion in the batch helper so `!` in paths never corrupts updates, and defers auto-install prompts via `WM_CATO_PROMPT_AUTO_INSTALL` (no modal nesting inside `WM_TIMER`).
+- **Clean Lifetimes & Zero Static Analysis Defects**: Fixed MSVC `/analyze` null checks in `window_surface.cpp`, checked `CoCreateInstance` `HRESULT` in `skin_manager.cpp`, fixed Escape-commits-canceled-edit & scroll-floating `EDIT` via `closeInlineEdit`, fixed `CursorInteractionController` `(0,0)` sentinel with `m_hasLastCursorPos`, fixed UTF-8 process-name logging, and added clean `SettingsWindow` teardown on exit.
 
 ---
 
@@ -148,20 +171,20 @@ Cato now features **6 handcrafted pixel-art wearable accessories** with state-ad
 
 | Artifact File | Description | Size | SHA-256 Checksum |
 | :--- | :--- | :---: | :--- |
-| **`Cato-v1.3.1-Setup-x64.exe`** | Official Inno Setup Windows Installer | **2,917.7 KB** | `7C1147527822A57212E064C17B63FCA26C5B32F992262E8B3D9BC087AEE558C0` |
-| **`Cato-v1.3.1-Portable-x64.zip`** | Standalone Portable Archive Package | **784.0 KB** | `F4FF872720E9E845274493A85B91D28CDEBAEBBC06D7FB8C9546847277D95427` |
-| **`Cato.exe`** | Standalone Production Binary | **1,194.0 KB** | `D816B271C2577D566FEAAC30CFEE574BACF9BC67DF6480359B692A321A5819D0` |
+| **`Cato-v1.3.2-Setup-x64.exe`** | Official Inno Setup Windows Installer | **2,926.7 KB** | `F59111A419BDDF8895E90FA86CB47A1CAD3D16AE0FB12C25415CF7E9754C2C1B` |
+| **`Cato-v1.3.2-Portable-x64.zip`** | Standalone Portable Archive Package | **794.6 KB** | `55EE80D28BF0F26DF56A96E73BAB06DA3F880B0F3E088467BF2782687C22E593` |
+| **`Cato.exe`** | Standalone Production Binary | **1,219.0 KB** | `94529C68DFD75D2C429E553B1459D36F31D57F3C6945E6F0395261D16EF782BA` |
 
 ---
 
 ## 🚀 How to Install & Run
 
 ### Option 1: Official Windows Installer (Recommended)
-1. Download **`Cato-v1.3.1-Setup-x64.exe`**.
+1. Download **`Cato-v1.3.2-Setup-x64.exe`**.
 2. Run the installer (requires no administrator rights; installs cleanly to `%LOCALAPPDATA%\Programs\Cato\`).
 3. Cato will start automatically and create desktop and start menu shortcuts.
 
 ### Option 2: Portable Archive (Zero Installation)
-1. Download **`Cato-v1.3.1-Portable-x64.zip`**.
+1. Download **`Cato-v1.3.2-Portable-x64.zip`**.
 2. Extract the archive into any folder.
 3. Run **`Cato.exe`**. User settings are saved in `%APPDATA%\Cato\settings.json`.

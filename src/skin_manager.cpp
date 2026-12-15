@@ -56,12 +56,15 @@ SkinManager::SkinManager() {
     // Only call CoUninitialize in destructor if this thread actually initialized COM
     HRESULT hr = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     m_comInitialized = SUCCEEDED(hr);
-    CoCreateInstance(
+    HRESULT hrWic = CoCreateInstance(
         CLSID_WICImagingFactory,
         NULL,
         CLSCTX_INPROC_SERVER,
         IID_PPV_ARGS(&m_pWICFactory)
     );
+    if (FAILED(hrWic)) {
+        m_pWICFactory = nullptr;
+    }
 }
 
 SkinManager::~SkinManager() {

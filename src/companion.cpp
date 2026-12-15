@@ -489,7 +489,13 @@ void Companion::approachWindow(
     GetWindowThreadProcessId(hwnd, &pid);
     std::wstring pName = WindowTracker::getProcessName(pid);
     std::string sName;
-    for (wchar_t c : pName) sName.push_back((char)(c & 0x7F));
+    if (!pName.empty()) {
+        int u8Len = WideCharToMultiByte(CP_UTF8, 0, pName.c_str(), (int)pName.size(), NULL, 0, NULL, NULL);
+        if (u8Len > 0) {
+            sName.resize(u8Len);
+            WideCharToMultiByte(CP_UTF8, 0, pName.c_str(), (int)pName.size(), sName.data(), u8Len, NULL, NULL);
+        }
+    }
     std::ostringstream ss;
     ss << "[WindowTracker] Active window acquired: HWND 0x" << std::hex << (uintptr_t)hwnd
        << std::dec << " [" << sName << "] target: (" << (int)targetX << ", " << (int)targetY << ")";
@@ -929,7 +935,7 @@ void Companion::update(uint64_t tick, const DesktopBounds& bounds) {
             m_state = AnimState::Land;
             m_landingTimer = 12;
         }
-        m_x = std::clamp(m_x, minX, maxX);
+        m_x = safeClamp(m_x, minX, maxX);
         return;
     }
 
@@ -949,6 +955,11 @@ void Companion::update(uint64_t tick, const DesktopBounds& bounds) {
         }
 
         m_x += m_vx;
+
+        // Re-engage gravity if floor dropped (e.g. taskbar hid, taller monitor, or dismount from window)
+        if (m_isGrounded && m_sittingWindow == NULL && m_y < desktopFloor - 1.5f) {
+            m_isGrounded = false;
+        }
 
         // Gravity applies when not tracking cursor
         if (!m_isGrounded) {

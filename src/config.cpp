@@ -82,17 +82,37 @@ AppConfig AppConfig::load() {
         std::string key = line.substr(0, pos);
         std::string val = line.substr(pos + 1);
 
-        auto trim = [](std::string& s) {
+        auto trimKey = [](std::string& s) {
             size_t start = s.find_first_not_of(" \t\r\n\"'");
-            size_t end = s.find_last_not_of(" \t\r\n\",'");
+            size_t end = s.find_last_not_of(" \t\r\n\"'");
             if (start != std::string::npos && end != std::string::npos && end >= start) {
                 s = s.substr(start, end - start + 1);
             } else {
                 s.clear();
             }
         };
-        trim(key);
-        trim(val);
+        auto parseVal = [](std::string& s) {
+            // Strip outer whitespace first
+            size_t start = s.find_first_not_of(" \t\r\n");
+            size_t end = s.find_last_not_of(" \t\r\n");
+            if (start == std::string::npos || end == std::string::npos || end < start) {
+                s.clear();
+                return;
+            }
+            s = s.substr(start, end - start + 1);
+            // Strip single trailing JSON field comma (outside quotes)
+            if (!s.empty() && s.back() == ',') {
+                s.pop_back();
+                end = s.find_last_not_of(" \t\r\n");
+                s = (end == std::string::npos) ? "" : s.substr(0, end + 1);
+            }
+            // Strip ONLY the single outermost pair of quotes (preserving escaped quotes inside)
+            if (s.size() >= 2 && s.front() == '\"' && s.back() == '\"') {
+                s = s.substr(1, s.size() - 2);
+            }
+        };
+        trimKey(key);
+        parseVal(val);
 
         if (key == "config_version") { try { cfg.config_version = std::stoi(val); } catch (...) {} }
         else if (key == "start_with_windows") cfg.start_with_windows = (val == "true");
@@ -255,7 +275,8 @@ AppConfig AppConfig::load() {
 
 void AppConfig::save() const {
     std::wstring path = getConfigFilePath();
-    std::ofstream ofs(path);
+    std::wstring tmpPath = path + L".tmp";
+    std::ofstream ofs(tmpPath, std::ios::binary | std::ios::trunc);
     if (!ofs.is_open()) return;
 
     auto modeToStr = [](PetMode m) {
@@ -377,6 +398,14 @@ void AppConfig::save() const {
         << "  \"auto_install_updates\": " << (auto_install_updates ? "true" : "false") << ",\n"
         << "  \"update_channel\": \"" << escapeJson(update_channel) << "\"\n"
         << "}\n";
+    ofs.flush();
+    bool writeOk = ofs.good();
+    ofs.close();
+    if (writeOk) {
+        MoveFileExW(tmpPath.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+    } else {
+        DeleteFileW(tmpPath.c_str());
+    }
 }
 
 bool AppConfig::updateStartWithWindows() const {

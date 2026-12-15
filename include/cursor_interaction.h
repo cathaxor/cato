@@ -52,6 +52,7 @@ private:
     float m_followDistance = 110.0f; // Safe distance so cursor is never blocked
     float m_sensitivity = 1.0f;
     POINT m_lastCursorPos = {0, 0};
+    bool m_hasLastCursorPos = false;
     float m_cursorSpeed = 0.0f;
 };
 

@@ -20,6 +20,7 @@
 
 #include <windows.h>
 #include <windowsx.h>
+#include <mmsystem.h>
 #include <memory>
 #include <vector>
 #include <algorithm>
@@ -28,6 +29,8 @@
 #ifndef DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
 #define DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 ((DPI_AWARENESS_CONTEXT)-4)
 #endif
+
+static constexpr UINT WM_CATO_PROMPT_AUTO_INSTALL = WM_APP + 12;
 
 namespace cato {
 
@@ -208,6 +211,7 @@ static void openSettingsWindow(HWND hwnd, int initialTab = 0) {
 
         if (g_appState->skinManager) {
             g_appState->skinManager->setCustomSkinsEnabled(newCfg.custom_skins_enabled);
+            g_appState->skinManager->refreshSkinList();
             if (!newCfg.active_custom_skin.empty()) {
                 g_appState->skinManager->setActiveSkin(newCfg.active_custom_skin);
             } else {
@@ -311,6 +315,11 @@ static void openSettingsWindow(HWND hwnd, int initialTab = 0) {
             SoundSystem::openSoundsDirectory();
         } else if (action == "open_skins_dir") {
             ShellExecuteW(NULL, L"open", SkinManager::getSkinsDirectory().c_str(), NULL, NULL, SW_SHOWNORMAL);
+        } else if (action == "refresh_skins" && g_appState->skinManager) {
+            g_appState->skinManager->refreshSkinList();
+            if (!g_appState->config.active_custom_skin.empty()) {
+                g_appState->skinManager->setActiveSkin(g_appState->config.active_custom_skin);
+            }
         } else if (action == "open_appdata_dir") {
             std::wstring dir = AppConfig::getConfigFilePath();
             size_t lastSlash = dir.find_last_of(L"\\/");
@@ -337,7 +346,7 @@ static void openSettingsWindow(HWND hwnd, int initialTab = 0) {
             } else if (stat == UpdateStatus::Checking) {
                 MessageBoxW(g_appState->hwndCat, L"Checking GitHub for new releases...\nPlease wait a moment.", L"Cato Update Center", MB_OK | MB_ICONINFORMATION);
             } else {
-                MessageBoxW(g_appState->hwndCat, L"You are currently running the latest version of Cato (v1.3.1).\n\nNo installation is necessary.", L"Cato Update Center", MB_OK | MB_ICONINFORMATION);
+                MessageBoxW(g_appState->hwndCat, L"You are currently running the latest version of Cato (v1.3.2).\n\nNo installation is necessary.", L"Cato Update Center", MB_OK | MB_ICONINFORMATION);
             }
         }
     }, initialTab);
@@ -350,6 +359,9 @@ LRESULT CALLBACK catWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
 
     switch (msg) {
         case WM_NCHITTEST: {
+            if (g_appState->isHidden) {
+                return HTTRANSPARENT;
+            }
             // Non-blocking transparency click pass-through
             if (g_appState->companion->isDragged()) {
                 return HTCLIENT;
@@ -592,8 +604,8 @@ LRESULT CALLBACK catWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 SoundSystem::play(SoundType::Snore);
             }
 
-            // Re-assert HWND_TOPMOST so Cato never gets buried under foreground windows or when switching apps
-            if ((g_appState->config.keep_on_top || g_appState->companion->isPerchedOnWindow() || g_appState->companion->isClimbingOrApproaching()) && (tick % 4 == 0)) {
+            // Re-assert HWND_TOPMOST periodically (~2x/sec; foreground changes also trigger instant elevation via WinEventHook)
+            if ((g_appState->config.keep_on_top || g_appState->companion->isPerchedOnWindow() || g_appState->companion->isClimbingOrApproaching()) && (tick % 30 == 0)) {
                 SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
                 if (g_appState->hwndBubble && IsWindowVisible(g_appState->hwndBubble)) {
                     SetWindowPos(g_appState->hwndBubble, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -621,11 +633,8 @@ LRESULT CALLBACK catWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                     }
                 } else if (st == UpdateStatus::ReadyToInstall && g_appState->config.auto_install_updates && !g_appState->autoInstallPrompted) {
                     g_appState->autoInstallPrompted = true;
-                    if (MessageBoxW(hwnd, L"A verified Cato update is ready to install.\n\nClose Cato and install now?", L"Cato Auto-Update", MB_YESNO | MB_ICONQUESTION) == IDYES) {
-                        if (g_appState->updateManager->launchInstaller()) {
-                            PostQuitMessage(0);
-                        }
-                    }
+                    // Post asynchronously so modal MessageBoxW never nests inside WM_TIMER
+                    PostMessageW(hwnd, WM_CATO_PROMPT_AUTO_INSTALL, 0, 0);
                 }
 
                 if (SettingsWindow::getOpenHwnd()) {
@@ -639,8 +648,8 @@ LRESULT CALLBACK catWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 }
             }
 
-            int renderX = (int)g_appState->companion->getX();
-            int renderY = (int)g_appState->companion->getY();
+            int renderX = (int)std::lround(g_appState->companion->getX());
+            int renderY = (int)std::lround(g_appState->companion->getY());
 
             if (!g_appState->isHidden) {
                 int emoVal = (g_appState->emotionController && g_appState->config.emotions_enabled)
@@ -878,7 +887,7 @@ LRESULT CALLBACK catWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                     if (g_appState->isHidden) {
                         LONG_PTR exStyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
                         SetWindowLongPtr(hwnd, GWL_EXSTYLE, exStyle | WS_EX_TRANSPARENT);
-                        g_appState->catSurface->present(hwnd, g_appState->renderedPixels.data(), (int)g_appState->companion->getX(), (int)g_appState->companion->getY(), 0);
+                        g_appState->catSurface->present(hwnd, g_appState->renderedPixels.data(), (int)std::lround(g_appState->companion->getX()), (int)std::lround(g_appState->companion->getY()), 0);
                         ShowWindow(g_appState->hwndBubble, SW_HIDE);
                         if (g_appState->toyController && g_appState->toyController->getHwnd()) {
                             ShowWindow(g_appState->toyController->getHwnd(), SW_HIDE);
@@ -887,7 +896,7 @@ LRESULT CALLBACK catWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                         LONG_PTR exStyle = GetWindowLongPtr(hwnd, GWL_EXSTYLE);
                         SetWindowLongPtr(hwnd, GWL_EXSTYLE, exStyle & ~WS_EX_TRANSPARENT);
                         uint8_t alpha = (uint8_t)std::clamp((int)(g_appState->config.opacity * 255.0f), 20, 255);
-                        g_appState->catSurface->present(hwnd, g_appState->renderedPixels.data(), (int)g_appState->companion->getX(), (int)g_appState->companion->getY(), alpha);
+                        g_appState->catSurface->present(hwnd, g_appState->renderedPixels.data(), (int)std::lround(g_appState->companion->getX()), (int)std::lround(g_appState->companion->getY()), alpha);
                         if (g_appState->toyController && g_appState->toyController->isActive() && g_appState->toyController->getHwnd()) {
                             ShowWindow(g_appState->toyController->getHwnd(), SW_SHOWNOACTIVATE);
                         }
@@ -1215,6 +1224,15 @@ LRESULT CALLBACK catWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             return 0;
         }
 
+        case WM_CATO_PROMPT_AUTO_INSTALL: {
+            if (MessageBoxW(hwnd, L"A verified Cato update is ready to install.\n\nClose Cato and install now?", L"Cato Auto-Update", MB_YESNO | MB_ICONQUESTION) == IDYES) {
+                if (g_appState && g_appState->updateManager && g_appState->updateManager->launchInstaller()) {
+                    PostQuitMessage(0);
+                }
+            }
+            return 0;
+        }
+
         case WM_DESTROY: {
             WindowTracker::cleanupHooks();
             PostQuitMessage(0);
@@ -1251,7 +1269,7 @@ static bool writeBMP32(const std::wstring& path, const uint32_t* pixels, int wid
     return true;
 }
 
-int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int) {
+int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE, _In_ LPWSTR lpCmdLine, _In_ int) {
     (void)lpCmdLine;
     using namespace cato;
 
@@ -1344,6 +1362,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int) {
         MessageBoxW(NULL, L"Cato is already running in your system tray!", L"Cato \u2014 Desktop Cat Companion", MB_OK | MB_ICONINFORMATION);
         return 0;
     }
+
+    // Request 1 ms Windows timer resolution for silky-smooth 60 FPS frame pacing
+    bool timerPeriodRaised = (timeBeginPeriod(1) == TIMERR_NOERROR);
 
     // 4. Load configuration
     AppConfig config = AppConfig::load();
@@ -1542,9 +1563,16 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR lpCmdLine, int) {
         DispatchMessageW(&msg);
     }
 
+    if (HWND hSet = SettingsWindow::getOpenHwnd()) {
+        DestroyWindow(hSet);
+    }
     WindowTracker::cleanupHooks();
     g_appState.reset();
     SoundSystem::shutdown();
+
+    if (timerPeriodRaised) {
+        timeEndPeriod(1);
+    }
 
     if (hMutex) {
         CloseHandle(hMutex);

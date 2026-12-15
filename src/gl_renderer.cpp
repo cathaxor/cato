@@ -216,6 +216,32 @@ void GLRenderer::renderSprite(
 
         glPopMatrix();
         glDisable(GL_TEXTURE_2D);
+    } else {
+        // Software nearest-neighbor fallback when WGL/OpenGL context is unavailable (e.g., RDP / VM)
+        if (scale <= 0.0f) return;
+        float drawW = spriteW * scale;
+        float drawH = spriteH * scale;
+        int dstLeft = (int)std::round(posX - drawW * 0.5f);
+        int dstTop = (int)std::round(posY - drawH);
+        int dstW = (int)std::round(drawW);
+        int dstH = (int)std::round(drawH);
+        if (dstW <= 0 || dstH <= 0) return;
+
+        for (int dy = 0; dy < dstH; ++dy) {
+            int oy = dstTop + dy;
+            if (oy < 0 || oy >= m_height) continue;
+            int sy = std::clamp((dy * spriteH) / dstH, 0, spriteH - 1);
+            for (int dx = 0; dx < dstW; ++dx) {
+                int ox = dstLeft + dx;
+                if (ox < 0 || ox >= m_width) continue;
+                int sx = std::clamp((dx * spriteW) / dstW, 0, spriteW - 1);
+                if (flipX) sx = (spriteW - 1) - sx;
+                uint32_t pix = spritePixels[sy * spriteW + sx];
+                if ((pix >> 24) > 0) {
+                    m_frameBuffer[(size_t)oy * (size_t)m_width + (size_t)ox] = pix;
+                }
+            }
+        }
     }
 }
 
@@ -235,6 +261,9 @@ void GLRenderer::endFrame(uint32_t* outPixels) {
                 m_width * sizeof(uint32_t)
             );
         }
+    } else if (!m_frameBuffer.empty()) {
+        // Software fallback buffer is already top-down BGRA
+        std::memcpy(outPixels, m_frameBuffer.data(), (size_t)m_width * (size_t)m_height * sizeof(uint32_t));
     }
 }
 

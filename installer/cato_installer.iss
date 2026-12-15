@@ -4,7 +4,7 @@
 ; GitHub: https://github.com/cathaxor
 
 #define MyAppName "Cato"
-#define MyAppVersion "1.3.1"
+#define MyAppVersion "1.3.2"
 #define MyAppPublisher "Abdur Rahaman Abdulla (CatHaxor)"
 #define MyAppURL "https://cathaxor.com"
 #define MyAppSupportURL "https://github.com/cathaxor"
@@ -24,7 +24,7 @@ DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\release
-OutputBaseFilename=Cato-v1.3.1-Setup-x64
+OutputBaseFilename=Cato-v1.3.2-Setup-x64
 SetupIconFile=..\resources\cato.ico
 UninstallDisplayIcon={app}\Cato.exe
 Compression=lzma2/ultra

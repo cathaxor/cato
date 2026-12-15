@@ -1,6 +1,7 @@
 #include "settings_window.h"
 #include "resource.h"
 #include "companion.h"
+#include "cat_graphics.h"
 #include "log.h"
 #include "skin_manager.h"
 #include <windowsx.h>
@@ -11,6 +12,7 @@
 #include <sstream>
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 
 namespace cato {
 
@@ -72,69 +74,69 @@ struct ThemePalette {
 static ThemePalette getThemePalette(const std::string& themeName) {
     if (themeName == "Pixel Light") {
         return {
-            0x00F8FAFC, // bg
-            0x00F1F5F9, // sidebar
-            0x00CBD5E1, // sidebarBorder
-            0x00EB6325, // accent (blue)
-            0x00D94E10, // accentHover
-            0x00FFFFFF, // cardBg
-            0x00E2E8F0, // cardBorder
-            0x00FFFFFF, // cardHighlight
-            0x000F172A, // textMain
-            0x0064748B, // textSub
-            0x00F1F5F9, // btnBg
-            0x00CBD5E1, // btnBorder
-            0x00E2E8F0  // btnHover
+            RGB(248, 250, 252), // bg (#F8FAFC)
+            RGB(241, 245, 249), // sidebar (#F1F5F9)
+            RGB(203, 213, 225), // sidebarBorder (#CBD5E1)
+            RGB(37, 99, 235),   // accent (#2563EB)
+            RGB(29, 78, 216),   // accentHover (#1D4ED8)
+            RGB(255, 255, 255), // cardBg (#FFFFFF)
+            RGB(226, 232, 240), // cardBorder (#E2E8F0)
+            RGB(255, 255, 255), // cardHighlight
+            RGB(15, 23, 42),    // textMain (#0F172A)
+            RGB(100, 116, 139), // textSub (#64748B)
+            RGB(241, 245, 249), // btnBg (#F1F5F9)
+            RGB(203, 213, 225), // btnBorder (#CBD5E1)
+            RGB(226, 232, 240)  // btnHover (#E2E8F0)
         };
     } else if (themeName == "Midnight Blue") {
         return {
-            0x00150904, // bg #040915
-            0x000D0502, // sidebar #02050D
-            0x00221008, // sidebarBorder
-            0x00F8BD38, // accent (sky cyan #38BDF8)
-            0x00FAC858, // accentHover
-            0x001F0E07, // cardBg #070E1F
-            0x00331A0F, // cardBorder #0F1A33
-            0x004A2612, // cardHighlight
-            0x00F9FAFB, // textMain
-            0x0094A3B8, // textSub
-            0x001F0E07, // btnBg
-            0x00331A0F, // btnBorder
-            0x002D170B  // btnHover
+            RGB(4, 9, 21),      // bg (#040915)
+            RGB(2, 5, 13),      // sidebar (#02050D)
+            RGB(16, 30, 56),    // sidebarBorder
+            RGB(56, 189, 248),  // accent (#38BDF8)
+            RGB(88, 200, 250),  // accentHover
+            RGB(7, 14, 31),     // cardBg (#070E1F)
+            RGB(15, 26, 51),    // cardBorder (#0F1A33)
+            RGB(28, 46, 84),    // cardHighlight
+            RGB(249, 250, 251), // textMain (#F9FAFB)
+            RGB(148, 163, 184), // textSub (#94A3B8)
+            RGB(11, 20, 42),    // btnBg
+            RGB(24, 40, 74),    // btnBorder
+            RGB(18, 32, 62)     // btnHover
         };
     } else if (themeName == "Cyberpunk Neon") {
         return {
-            0x001A1112, // bg
-            0x0010090A, // sidebar
-            0x00281619, // sidebarBorder
-            0x009948EC, // accent (#EC4899 neon pink)
-            0x00B060FA, // accentHover
-            0x0026181D, // cardBg
-            0x0040222F, // cardBorder
-            0x005E2B43, // cardHighlight
-            0x00FDF4FF, // textMain
-            0x00F472B6, // textSub
-            0x0026181D, // btnBg
-            0x0040222F, // btnBorder
-            0x00381E2B  // btnHover
+            RGB(18, 17, 26),    // bg
+            RGB(10, 9, 16),     // sidebar
+            RGB(38, 24, 46),    // sidebarBorder
+            RGB(236, 72, 153),  // accent (#EC4899 neon pink)
+            RGB(244, 114, 182), // accentHover
+            RGB(29, 24, 38),    // cardBg
+            RGB(64, 34, 58),    // cardBorder
+            RGB(94, 48, 86),    // cardHighlight
+            RGB(253, 244, 255), // textMain (#FDF4FF)
+            RGB(244, 114, 182), // textSub (#F472B6)
+            RGB(34, 24, 44),    // btnBg
+            RGB(74, 38, 68),    // btnBorder
+            RGB(52, 30, 62)     // btnHover
         };
     }
 
-    // Default: Pixel Dark (Refined Frosted Obsidian Glass)
+    // Default: Pixel Dark (Refined Frosted Obsidian Glass — exact RGB values!)
     return {
-        0x001A120D, // bg #0D121A (Obsidian glass)
-        0x00120D08, // sidebar #080D12
-        0x00261B12, // sidebarBorder #121B26
-        0x00EB6325, // accent #2563EB (Electric royal blue)
-        0x00F6823B, // accentHover #3B82F6
-        0x00241A13, // cardBg #131A24 (Translucent glass card)
-        0x003A281E, // cardBorder #1E283A
-        0x004E382A, // cardHighlight (1px top specular rim reflection)
-        0x00F8FAFC, // textMain #FCFAF8
-        0x0094A3B8, // textSub #94A3B8
-        0x00241A13, // btnBg #131A24
-        0x003A281E, // btnBorder #1E283A
-        0x002F2118  // btnHover #18212F
+        RGB(13, 18, 26),    // bg (#0D121A)
+        RGB(8, 13, 18),     // sidebar (#080D12)
+        RGB(22, 32, 46),    // sidebarBorder
+        RGB(37, 99, 235),   // accent (#2563EB electric royal blue)
+        RGB(59, 130, 246),  // accentHover (#3B82F6)
+        RGB(19, 26, 36),    // cardBg (#131A24)
+        RGB(30, 42, 60),    // cardBorder (#1E2A3C)
+        RGB(48, 64, 88),    // cardHighlight (1px top specular rim)
+        RGB(248, 250, 252), // textMain (#F8FAFC)
+        RGB(148, 163, 184), // textSub (#94A3B8 cool slate-400!)
+        RGB(19, 26, 36),    // btnBg (#131A24)
+        RGB(36, 50, 70),    // btnBorder
+        RGB(28, 38, 54)     // btnHover
     };
 }
 
@@ -175,6 +177,7 @@ enum ControlId {
     ID_BEH_RANDOM_ACT,
     ID_BEH_AUTO_JUMP,
     ID_BEH_PARACHUTE_TOGGLE,
+    ID_BEH_IDLE_ANIM,
     ID_BEH_DESKTOP_ROAM,
     ID_BEH_SPD_07,
     ID_BEH_SPD_10,
@@ -270,6 +273,7 @@ enum ControlId {
     ID_APP_OPAC_75,
     ID_APP_OPAC_60,
     ID_APP_BTN_OPEN_SKINS,
+    ID_APP_BTN_REFRESH_SKINS,
     ID_APP_BTN_RESTORE_DEFAULT_SKIN,
     ID_APP_RESET,
 
@@ -325,26 +329,11 @@ enum ControlId {
     ID_REM_INT_P1,
     ID_REM_INT_P5,
     ID_REM_INT_EDIT,
-    ID_REM_INT_5,
-    ID_REM_INT_10,
-    ID_REM_INT_15,
-    ID_REM_INT_20,
-    ID_REM_INT_25,
-    ID_REM_INT_30,
-    ID_REM_INT_45,
-    ID_REM_INT_60,
     ID_REM_DUR_M5,
     ID_REM_DUR_M1,
     ID_REM_DUR_P1,
     ID_REM_DUR_P5,
     ID_REM_DUR_EDIT,
-    ID_REM_DUR_10,
-    ID_REM_DUR_15,
-    ID_REM_DUR_20,
-    ID_REM_DUR_30,
-    ID_REM_DUR_45,
-    ID_REM_DUR_60,
-    ID_REM_DUR_300,
     ID_REM_TEST,
     ID_REM_RESET,
 
@@ -360,7 +349,10 @@ enum ControlId {
     // Advanced 600..
     ID_ADV_VIEW_LOGS = 600,
     ID_ADV_OPEN_APPDATA,
-    ID_ADV_RESET_DEFAULTS
+    ID_ADV_RESET_DEFAULTS,
+
+    // Dynamic Custom Skin Buttons 800..831
+    ID_APP_CUSTOM_SKIN_BASE = 800
 };
 
 struct HitBox {
@@ -385,14 +377,59 @@ struct SettingsState {
         return (int)std::round(val * dpiScale);
     }
 
-    // Scroll state
+    // Scroll state (with smooth easing interpolation)
     int scrollY = 0;
+    int targetScrollY = 0;
+    float smoothScrollY = 0.0f;
+    bool scrollAnimActive = false;
     int maxScrollY = 0;
     int maxThumbTravel = 1;
     bool isDraggingScrollbar = false;
     int scrollDragStartY = 0;
     int scrollDragStartScrollY = 0;
     RECT scrollThumbRc = {0};
+    RECT scrollTrackRc = {0};
+
+    // Live Cat Preview animation state & validated custom skins manager
+    uint64_t previewTick = 0;
+    SkinManager previewSkinMgr;
+    std::vector<std::string> discoveredSkins;
+
+    void setScrollImmediate(int newScrollY) {
+        int clamped = std::clamp(newScrollY, 0, maxScrollY);
+        scrollY = clamped;
+        targetScrollY = clamped;
+        smoothScrollY = (float)clamped;
+        if (scrollAnimActive && hwnd) {
+            KillTimer(hwnd, 203);
+            scrollAnimActive = false;
+        }
+    }
+
+    void scrollToSmooth(int newTargetY) {
+        targetScrollY = std::clamp(newTargetY, 0, maxScrollY);
+        if (targetScrollY == scrollY && !scrollAnimActive) return;
+        if (!scrollAnimActive && hwnd) {
+            smoothScrollY = (float)scrollY;
+            SetTimer(hwnd, 203, 16, NULL);
+            scrollAnimActive = true;
+        }
+    }
+
+    void refreshDiscoveredSkins() {
+        discoveredSkins.clear();
+        previewSkinMgr.refreshSkinList();
+        for (const auto& s : previewSkinMgr.getAvailableCustomSkins()) {
+            discoveredSkins.push_back(s.id);
+            if (discoveredSkins.size() >= 16) break;
+        }
+        // Reload active custom skin pixels so modified PNGs reflect live in preview
+        if (!config.active_custom_skin.empty()) {
+            previewSkinMgr.setActiveSkin(config.active_custom_skin);
+        } else {
+            previewSkinMgr.restoreDefaultSkin();
+        }
+    }
 
     // Interaction states
     int hoveredControlId = ID_NONE;
@@ -403,12 +440,12 @@ struct SettingsState {
     std::wstring statusMessage = L"Ready \u2014 Changes apply in real time";
 
     // Live Update Center state
-    std::wstring updateStatusMsg = L"Cato is up to date (v1.3.1 is current). Ready to check for updates.";
+    std::wstring updateStatusMsg = L"Cato is up to date (v1.3.2 is current). Ready to check for updates.";
     int updateProgress = 0;
     bool isCheckingUpdate = false;
     bool updateAvailable = false;
     bool updateReadyToInstall = false;
-    std::string latestUpdateTag = "v1.3.1";
+    std::string latestUpdateTag = "v1.3.2";
     std::string liveReleaseNotes = "";
 
     // Hitboxes registered during rendering
@@ -491,6 +528,51 @@ struct SettingsState {
 static HWND g_hwndSettings = NULL;
 static WNDPROC g_oldEditProc = NULL;
 
+static void closeInlineEdit(HWND hwnd, SettingsState* state, bool commit) {
+    if (!state || !state->hwndEdit) return;
+    HWND hEdit = state->hwndEdit;
+    int fieldId = state->editingFieldId;
+    // Clear state BEFORE DestroyWindow to prevent synchronous EN_KILLFOCUS re-entrancy!
+    state->hwndEdit = NULL;
+    state->editingFieldId = ID_NONE;
+
+    WCHAR buf[256] = {0};
+    if (commit && IsWindow(hEdit)) {
+        GetWindowTextW(hEdit, buf, 255);
+    }
+    if (IsWindow(hEdit)) {
+        DestroyWindow(hEdit);
+    }
+
+    if (commit) {
+        if (fieldId == ID_GEN_PET_NAME_FIELD) {
+            if (wcslen(buf) > 0) {
+                state->config.pet_name = wideToUtf8Ui(buf);
+                state->config.save();
+                if (state->onConfigChange) state->onConfigChange(state->config);
+                state->statusMessage = L"Pet name updated!";
+            }
+        } else if (fieldId == ID_REM_INT_EDIT) {
+            int mins = _wtoi(buf);
+            if (mins >= 1 && mins <= 240) {
+                state->config.eye_break_interval_secs = (unsigned int)(mins * 60);
+                state->config.save();
+                if (state->onConfigChange) state->onConfigChange(state->config);
+                state->statusMessage = L"Interval updated to " + std::to_wstring(mins) + L" minutes!";
+            }
+        } else if (fieldId == ID_REM_DUR_EDIT) {
+            int secs = _wtoi(buf);
+            if (secs >= 5 && secs <= 1800) {
+                state->config.eye_break_duration_secs = (unsigned int)secs;
+                state->config.save();
+                if (state->onConfigChange) state->onConfigChange(state->config);
+                state->statusMessage = L"Break duration updated to " + std::to_wstring(secs) + L" seconds!";
+            }
+        }
+    }
+    InvalidateRect(hwnd, NULL, FALSE);
+}
+
 static LRESULT CALLBACK petNameEditSubclass(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (msg == WM_KEYDOWN) {
         if (wParam == VK_RETURN) {
@@ -563,12 +645,126 @@ static void drawAvatar(HDC hdc, SettingsState* state, int x, int y) {
     }
 }
 
+// Alpha-composite live animated Cato pixel sprite into Settings Appearance preview card
+static void drawLiveCatPreview(HDC hdc, SettingsState* state, const ThemePalette& pal, const RECT& cardRc) {
+    drawGlassCard(hdc, cardRc.left, cardRc.top, cardRc.right, cardRc.bottom, state->scaleDpi(10), pal.cardBg, pal.cardBorder, pal.cardHighlight);
+
+    int stageSz = state->scaleDpi(110);
+    int stageX = cardRc.left + state->scaleDpi(16);
+    int stageY = cardRc.top + ((cardRc.bottom - cardRc.top) - stageSz) / 2;
+    RECT stageRc = { stageX, stageY, stageX + stageSz, stageY + stageSz };
+    drawRoundedBox(hdc, stageRc.left, stageRc.top, stageRc.right, stageRc.bottom, state->scaleDpi(10), pal.sidebar, pal.sidebarBorder);
+
+    // Sync active custom skin pixels for live preview when enabled
+    state->previewSkinMgr.setCustomSkinsEnabled(state->config.custom_skins_enabled);
+    if (state->config.custom_skins_enabled && !state->config.active_custom_skin.empty()) {
+        if (state->previewSkinMgr.getActiveSkinId() != state->config.active_custom_skin) {
+            state->previewSkinMgr.setActiveSkin(state->config.active_custom_skin);
+        }
+    } else if (!state->previewSkinMgr.getActiveSkinId().empty()) {
+        state->previewSkinMgr.restoreDefaultSkin();
+    }
+    const LoadedCustomSkin* previewCustomSkin = state->previewSkinMgr.getActiveCustomSkin();
+
+    // Generate live sprite frame (48x64 premultiplied BGRA)
+    std::vector<uint32_t> sprite(CatSpriteGenerator::SPRITE_WIDTH * CatSpriteGenerator::SPRITE_HEIGHT, 0);
+    bool nightTint = state->config.day_night_enabled && state->config.night_visual_effects && state->config.day_night_mode == 3;
+    CatSpriteGenerator::generateFrame(
+        sprite,
+        AnimState::Idle,
+        FacingDirection::Right,
+        state->previewTick * 4,
+        0.0f,
+        state->config.cat_breed,
+        false,
+        0,
+        true,
+        state->config.speed_multiplier,
+        0,
+        0.0f,
+        0.0f,
+        previewCustomSkin ? previewCustomSkin->pixelData.data() : nullptr,
+        previewCustomSkin ? previewCustomSkin->width : 0,
+        previewCustomSkin ? previewCustomSkin->height : 0,
+        nightTint,
+        state->config.active_accessory
+    );
+
+    // Crop to lower 48x44 frame (rows 20..63) so Cato + tall hats fill the preview stage crisply!
+    const int sw = CatSpriteGenerator::SPRITE_WIDTH;
+    const int cropTop = 20;
+    const int cropH = CatSpriteGenerator::SPRITE_HEIGHT - cropTop; // 44
+    std::vector<uint32_t> dib(sw * cropH, 0);
+    uint8_t bgR = GetRValue(pal.sidebar);
+    uint8_t bgG = GetGValue(pal.sidebar);
+    uint8_t bgB = GetBValue(pal.sidebar);
+    float op = std::clamp(state->config.opacity, 0.2f, 1.0f);
+
+    for (int y = 0; y < cropH; ++y) {
+        for (int x = 0; x < sw; ++x) {
+            bool checker = (((x / 4) + (y / 4)) % 2) == 0;
+            int delta = checker ? 6 : 0;
+            uint8_t br = (uint8_t)std::min(255, (int)bgR + delta);
+            uint8_t bg = (uint8_t)std::min(255, (int)bgG + delta);
+            uint8_t bb = (uint8_t)std::min(255, (int)bgB + delta);
+
+            uint32_t px = sprite[(cropTop + y) * sw + x];
+            uint32_t a = (uint32_t)std::round(((px >> 24) & 0xFF) * op);
+            uint32_t sr = (uint32_t)std::round(((px >> 16) & 0xFF) * op);
+            uint32_t sg = (uint32_t)std::round(((px >> 8) & 0xFF) * op);
+            uint32_t sb = (uint32_t)std::round((px & 0xFF) * op);
+
+            uint32_t invA = 255 - a;
+            uint8_t outR = (uint8_t)std::min(255u, sr + (br * invA) / 255);
+            uint8_t outG = (uint8_t)std::min(255u, sg + (bg * invA) / 255);
+            uint8_t outB = (uint8_t)std::min(255u, sb + (bb * invA) / 255);
+            dib[y * sw + x] = (0xFFu << 24) | ((uint32_t)outR << 16) | ((uint32_t)outG << 8) | (uint32_t)outB;
+        }
+    }
+
+    BITMAPINFO bmi = {};
+    bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    bmi.bmiHeader.biWidth = sw;
+    bmi.bmiHeader.biHeight = -cropH;
+    bmi.bmiHeader.biPlanes = 1;
+    bmi.bmiHeader.biBitCount = 32;
+    bmi.bmiHeader.biCompression = BI_RGB;
+
+    int drawW = stageSz - state->scaleDpi(10);
+    int drawH = (drawW * cropH) / sw;
+    int drawX = stageX + (stageSz - drawW) / 2;
+    int drawY = stageY + (stageSz - drawH) / 2;
+    SetStretchBltMode(hdc, COLORONCOLOR);
+    StretchDIBits(hdc, drawX, drawY, drawW, drawH, 0, 0, sw, cropH, dib.data(), &bmi, DIB_RGB_COLORS, SRCCOPY);
+
+    // Live metadata summary to the right of preview stage
+    int infoX = stageRc.right + state->scaleDpi(18);
+    int infoY = cardRc.top + state->scaleDpi(16);
+
+    static const wchar_t* breedNames[] = { L"Classic Cato", L"Ginger Tabby", L"Tuxedo", L"Calico", L"Midnight Black", L"Siamese" };
+    static const wchar_t* accNames[]   = { L"No Accessory", L"Top Hat", L"Sunglasses", L"Party Hat", L"Winter Beanie", L"Bowtie", L"Royal Crown" };
+    int bIdx = std::clamp((int)state->config.cat_breed, 0, 5);
+    int aIdx = std::clamp((int)state->config.active_accessory, 0, 6);
+
+    drawTextWithFont(hdc, L"Live Companion Preview", infoX, infoY, pal.textMain, state->fontSection);
+    std::wstring skinLabel = (!state->config.active_custom_skin.empty() && state->config.custom_skins_enabled)
+        ? (L"Custom Skin: " + utf8ToWideUi(state->config.active_custom_skin))
+        : (std::wstring(breedNames[bIdx]) + L"  \u2022  " + accNames[aIdx]);
+    drawTextWithFont(hdc, skinLabel, infoX, infoY + state->scaleDpi(24), pal.accent, state->fontBodyBold);
+
+    int scaleInt = (int)std::round(state->config.scale * 10.0f);
+    int opacPct = (int)std::round(state->config.opacity * 100.0f);
+    std::wstring meta = L"Scale: " + std::to_wstring(scaleInt / 10) + L"." + std::to_wstring(scaleInt % 10) + L"x   \u2022   Opacity: " + std::to_wstring(opacPct) + L"%   \u2022   " + utf8ToWideUi(state->config.anim_quality);
+    drawTextWithFont(hdc, meta, infoX, infoY + state->scaleDpi(48), pal.textSub, state->fontSmall);
+    drawTextWithFont(hdc, L"Changes apply instantaneously to your live desktop companion.", infoX, infoY + state->scaleDpi(70), pal.textSub, state->fontSmall);
+}
+
 static void drawToggleCard(HDC hdc, SettingsState* state, const ThemePalette& pal, const RECT& rc,
                            const std::wstring& title, const std::wstring& sub, bool enabled, int controlId) {
     bool hovered = (state->hoveredControlId == controlId);
     COLORREF border = hovered ? pal.accent : pal.cardBorder;
     COLORREF fill = hovered ? pal.btnHover : pal.cardBg;
-    drawGlassCard(hdc, rc.left, rc.top, rc.right, rc.bottom, state->scaleDpi(8), fill, border, pal.cardHighlight);
+    drawGlassCard(hdc, rc.left, rc.top, rc.right, rc.bottom, state->scaleDpi(10), fill, border, pal.cardHighlight);
 
     drawTextWithFont(hdc, title, rc.left + state->scaleDpi(16), rc.top + state->scaleDpi(9), pal.textMain, state->fontBodyBold);
     drawTextWithFont(hdc, sub, rc.left + state->scaleDpi(16), rc.top + state->scaleDpi(27), pal.textSub, state->fontSmall);
@@ -578,8 +774,9 @@ static void drawToggleCard(HDC hdc, SettingsState* state, const ThemePalette& pa
     int pillX = rc.right - pillW - state->scaleDpi(16);
     int pillY = rc.top + (rc.bottom - rc.top - pillH) / 2;
 
-    COLORREF trackColor = enabled ? pal.accent : pal.btnBorder;
-    drawRoundedBox(hdc, pillX, pillY, pillX + pillW, pillY + pillH, pillH, trackColor, trackColor);
+    COLORREF trackColor = enabled ? pal.accent : pal.btnBg;
+    COLORREF trackBorder = enabled ? pal.accentHover : pal.btnBorder;
+    drawRoundedBox(hdc, pillX, pillY, pillX + pillW, pillY + pillH, pillH, trackColor, trackBorder);
 
     int knobD = pillH - state->scaleDpi(6);
     int knobX = enabled ? (pillX + pillW - knobD - state->scaleDpi(3)) : (pillX + state->scaleDpi(3));
@@ -686,7 +883,7 @@ static void drawSegmentedButton(HDC hdc, SettingsState* state, const ThemePalett
     SetTextColor(hdc, textColor);
     SetBkMode(hdc, TRANSPARENT);
     RECT textRc = { rc.left + state->scaleDpi(4), rc.top, rc.right - state->scaleDpi(4), rc.bottom };
-    DrawTextW(hdc, label.c_str(), -1, &textRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    DrawTextW(hdc, label.c_str(), -1, &textRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
     SelectObject(hdc, oldFont);
 
     state->registerHitBox(rc, controlId);
@@ -705,7 +902,7 @@ static void drawActionButton(HDC hdc, SettingsState* state, const ThemePalette& 
     SetTextColor(hdc, textColor);
     SetBkMode(hdc, TRANSPARENT);
     RECT textRc = { rc.left + state->scaleDpi(6), rc.top, rc.right - state->scaleDpi(6), rc.bottom };
-    DrawTextW(hdc, label.c_str(), -1, &textRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS);
+    DrawTextW(hdc, label.c_str(), -1, &textRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
     SelectObject(hdc, oldFont);
 
     state->registerHitBox(rc, controlId);
@@ -718,7 +915,7 @@ void SettingsWindow::show(HWND parent, ConfigChangeCallback onConfigChange, Acti
             SettingsState* state = (SettingsState*)GetWindowLongPtrW(g_hwndSettings, GWLP_USERDATA);
             if (state) {
                 state->activeTab = (SettingsTab)initialTab;
-                state->scrollY = 0;
+                state->setScrollImmediate(0);
                 InvalidateRect(g_hwndSettings, NULL, FALSE);
             }
         }
@@ -750,6 +947,7 @@ void SettingsWindow::show(HWND parent, ConfigChangeCallback onConfigChange, Acti
 
     SettingsState* state = new SettingsState();
     state->config = AppConfig::load();
+    state->refreshDiscoveredSkins();
     state->onConfigChange = onConfigChange;
     state->onAction = onAction;
     if (initialTab >= 0 && initialTab <= 10) {
@@ -775,7 +973,7 @@ void SettingsWindow::show(HWND parent, ConfigChangeCallback onConfigChange, Acti
     HWND hwnd = CreateWindowExW(
         WS_EX_APPWINDOW,
         L"CatoModernSettingsClass",
-        L"Cato Settings \u2014 v1.3.1 Complete Control Center",
+        L"Cato Settings \u2014 v1.3.2 Complete Control Center",
         WS_OVERLAPPEDWINDOW,
         x, y, winW, winH,
         NULL, NULL, hInst, state
@@ -826,9 +1024,25 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
 
         case WM_TIMER: {
             if (wParam == 202) {
-                if (state && state->activeTab == SettingsTab::Updates) {
+                if (state && (state->activeTab == SettingsTab::Updates || state->activeTab == SettingsTab::Appearance)) {
+                    state->previewTick++;
                     InvalidateRect(hwnd, NULL, FALSE);
                 }
+                return 0;
+            }
+            if (wParam == 203 && state) {
+                state->targetScrollY = std::clamp(state->targetScrollY, 0, state->maxScrollY);
+                float diff = (float)state->targetScrollY - state->smoothScrollY;
+                if (std::abs(diff) <= 0.8f) {
+                    state->smoothScrollY = (float)state->targetScrollY;
+                    state->scrollY = state->targetScrollY;
+                    KillTimer(hwnd, 203);
+                    state->scrollAnimActive = false;
+                } else {
+                    state->smoothScrollY += diff * 0.34f;
+                    state->scrollY = std::clamp((int)std::lround(state->smoothScrollY), 0, state->maxScrollY);
+                }
+                InvalidateRect(hwnd, NULL, FALSE);
                 return 0;
             }
             break;
@@ -837,17 +1051,51 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
         case WM_GETMINMAXINFO: {
             MINMAXINFO* mmi = (MINMAXINFO*)lParam;
             if (state) {
-                mmi->ptMinTrackSize.x = state->scaleDpi(720);
-                mmi->ptMinTrackSize.y = state->scaleDpi(520);
+                mmi->ptMinTrackSize.x = state->scaleDpi(740);
+                mmi->ptMinTrackSize.y = state->scaleDpi(560);
             }
             return 0;
+        }
+
+        case WM_SETCURSOR: {
+            if (LOWORD(lParam) == HTCLIENT && state && (state->hoveredControlId != ID_NONE || state->isDraggingScrollbar)) {
+                SetCursor(LoadCursorW(NULL, IDC_HAND));
+                return TRUE;
+            }
+            break;
+        }
+
+        case WM_KEYDOWN: {
+            if (state && !state->hwndEdit) {
+                int step = state->scaleDpi(48);
+                int page = state->scaleDpi(240);
+                int nextTarget = state->targetScrollY;
+                if (wParam == VK_DOWN) nextTarget += step;
+                else if (wParam == VK_UP) nextTarget -= step;
+                else if (wParam == VK_NEXT) nextTarget += page;
+                else if (wParam == VK_PRIOR) nextTarget -= page;
+                else if (wParam == VK_HOME) nextTarget = 0;
+                else if (wParam == VK_END) nextTarget = state->maxScrollY;
+                else break;
+                nextTarget = std::clamp(nextTarget, 0, state->maxScrollY);
+                if (nextTarget != state->targetScrollY || nextTarget != state->scrollY) {
+                    state->scrollToSmooth(nextTarget);
+                    return 0;
+                }
+            }
+            break;
         }
 
         case WM_DPICHANGED: {
             RECT* prc = (RECT*)lParam;
             SetWindowPos(hwnd, NULL, prc->left, prc->top, prc->right - prc->left, prc->bottom - prc->top, SWP_NOZORDER | SWP_NOACTIVATE);
             if (state) {
-                state->dpiScale = (float)LOWORD(wParam) / 96.0f;
+                state->dpiScale = std::max(0.75f, (float)LOWORD(wParam) / 96.0f);
+                if (state->hIconAvatar) {
+                    if (state->hIconAvatarOwned) DestroyIcon(state->hIconAvatar);
+                    state->hIconAvatar = NULL;
+                    state->hIconAvatarOwned = false;
+                }
                 state->updateFonts();
                 InvalidateRect(hwnd, NULL, FALSE);
             }
@@ -855,9 +1103,8 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
         }
 
         case WM_SIZE: {
-            if (state && state->hwndEdit && IsWindow(state->hwndEdit)) {
-                DestroyWindow(state->hwndEdit);
-                state->hwndEdit = NULL;
+            if (state && state->hwndEdit) {
+                closeInlineEdit(hwnd, state, false);
             }
             InvalidateRect(hwnd, NULL, FALSE);
             return 0;
@@ -877,60 +1124,28 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
         case WM_COMMAND: {
             if (LOWORD(wParam) == IDC_INLINE_EDIT && state) {
                 if (HIWORD(wParam) == EN_KILLFOCUS) {
-                    if (state->hwndEdit && IsWindow(state->hwndEdit)) {
-                        WCHAR buf[256] = {0};
-                        GetWindowTextW(state->hwndEdit, buf, 255);
-                        DestroyWindow(state->hwndEdit);
-                        state->hwndEdit = NULL;
-
-                        if (state->editingFieldId == ID_GEN_PET_NAME_FIELD) {
-                            if (wcslen(buf) > 0) {
-                                state->config.pet_name = wideToUtf8Ui(buf);
-                                state->config.save();
-                                if (state->onConfigChange) state->onConfigChange(state->config);
-                                state->statusMessage = L"Pet name updated!";
-                            }
-                        } else if (state->editingFieldId == ID_REM_INT_EDIT) {
-                            int mins = _wtoi(buf);
-                            if (mins >= 1 && mins <= 240) {
-                                state->config.eye_break_interval_secs = (unsigned int)(mins * 60);
-                                state->config.save();
-                                if (state->onConfigChange) state->onConfigChange(state->config);
-                                state->statusMessage = L"Interval updated to " + std::to_wstring(mins) + L" minutes!";
-                            }
-                        } else if (state->editingFieldId == ID_REM_DUR_EDIT) {
-                            int secs = _wtoi(buf);
-                            if (secs >= 5 && secs <= 1800) {
-                                state->config.eye_break_duration_secs = (unsigned int)secs;
-                                state->config.save();
-                                if (state->onConfigChange) state->onConfigChange(state->config);
-                                state->statusMessage = L"Break duration updated to " + std::to_wstring(secs) + L" seconds!";
-                            }
-                        }
-                        state->editingFieldId = ID_NONE;
-                        InvalidateRect(hwnd, NULL, FALSE);
-                    }
+                    closeInlineEdit(hwnd, state, true);
                 }
             }
             return 0;
         }
 
-        case WM_USER + 100: { // Cancel inline edit
-            if (state && state->hwndEdit && IsWindow(state->hwndEdit)) {
-                DestroyWindow(state->hwndEdit);
-                state->hwndEdit = NULL;
-                state->editingFieldId = ID_NONE;
-                InvalidateRect(hwnd, NULL, FALSE);
+        case WM_USER + 100: { // Cancel inline edit cleanly without committing
+            if (state && state->hwndEdit) {
+                closeInlineEdit(hwnd, state, false);
             }
             return 0;
         }
 
         case WM_MOUSEWHEEL: {
             if (state) {
+                if (state->hwndEdit) {
+                    closeInlineEdit(hwnd, state, true);
+                }
                 int delta = GET_WHEEL_DELTA_WPARAM(wParam);
-                state->scrollY -= (delta / WHEEL_DELTA) * state->scaleDpi(40);
-                state->scrollY = std::clamp(state->scrollY, 0, state->maxScrollY);
-                InvalidateRect(hwnd, NULL, FALSE);
+                int baseTarget = state->scrollAnimActive ? state->targetScrollY : state->scrollY;
+                int deltaPx = (int)std::lround(((float)delta / (float)WHEEL_DELTA) * state->scaleDpi(64));
+                state->scrollToSmooth(baseTarget - deltaPx);
             }
             return 0;
         }
@@ -949,8 +1164,8 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
             if (state->isDraggingScrollbar) {
                 int dy = my - state->scrollDragStartY;
                 int travel = std::max(1, state->maxThumbTravel);
-                state->scrollY = state->scrollDragStartScrollY + (int)((float)dy / (float)travel * (float)state->maxScrollY);
-                state->scrollY = std::clamp(state->scrollY, 0, state->maxScrollY);
+                int nextScroll = state->scrollDragStartScrollY + (int)((float)dy / (float)travel * (float)state->maxScrollY);
+                state->setScrollImmediate(nextScroll);
                 InvalidateRect(hwnd, NULL, FALSE);
                 return 0;
             }
@@ -1000,12 +1215,21 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
             int mx = GET_X_LPARAM(lParam);
             int my = GET_Y_LPARAM(lParam);
 
-            // Check scrollbar thumb click
+            // Check scrollbar thumb click or track jump
             if (PtInRect(&state->scrollThumbRc, { mx, my })) {
+                if (state->hwndEdit) closeInlineEdit(hwnd, state, true);
+                state->setScrollImmediate(state->scrollY);
                 state->isDraggingScrollbar = true;
                 state->scrollDragStartY = my;
                 state->scrollDragStartScrollY = state->scrollY;
                 SetCapture(hwnd);
+                return 0;
+            }
+            if (state->maxScrollY > 0 && PtInRect(&state->scrollTrackRc, { mx, my })) {
+                if (state->hwndEdit) closeInlineEdit(hwnd, state, true);
+                int trackH = std::max(1, (int)(state->scrollTrackRc.bottom - state->scrollTrackRc.top));
+                float frac = std::clamp((float)(my - state->scrollTrackRc.top) / (float)trackH, 0.0f, 1.0f);
+                state->scrollToSmooth((int)(frac * state->maxScrollY));
                 return 0;
             }
 
@@ -1030,14 +1254,23 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
 
             // Sidebar Tabs
             if (clickedId >= ID_TAB_GENERAL && clickedId <= ID_TAB_ADVANCED) {
-                if (state->hwndEdit && IsWindow(state->hwndEdit)) {
-                    DestroyWindow(state->hwndEdit);
-                    state->hwndEdit = NULL;
-                    state->editingFieldId = ID_NONE;
+                if (state->hwndEdit) {
+                    closeInlineEdit(hwnd, state, false);
                 }
                 state->activeTab = (SettingsTab)(clickedId - ID_TAB_GENERAL);
-                state->scrollY = 0;
+                state->setScrollImmediate(0);
                 InvalidateRect(hwnd, NULL, FALSE);
+                return 0;
+            }
+
+            // Custom Skin Dynamic Buttons
+            if (clickedId >= ID_APP_CUSTOM_SKIN_BASE && clickedId < ID_APP_CUSTOM_SKIN_BASE + 32) {
+                size_t idx = (size_t)(clickedId - ID_APP_CUSTOM_SKIN_BASE);
+                if (idx < state->discoveredSkins.size()) {
+                    state->config.custom_skins_enabled = true;
+                    state->config.active_custom_skin = state->discoveredSkins[idx];
+                    saveAndNotify(L"Custom skin activated: " + utf8ToWideUi(state->config.active_custom_skin));
+                }
                 return 0;
             }
 
@@ -1057,7 +1290,7 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                     saveAndNotify(state->config.window_sitting_enabled ? L"Window Sitting enabled" : L"Window Sitting disabled");
                     break;
                 case ID_GEN_PET_NAME_FIELD: {
-                    if (state->hwndEdit && IsWindow(state->hwndEdit)) DestroyWindow(state->hwndEdit);
+                    if (state->hwndEdit) closeInlineEdit(hwnd, state, false);
                     int boxW = state->scaleDpi(160);
                     int boxH = state->scaleDpi(26);
                     int boxX = clickedRc.right - boxW - state->scaleDpi(20);
@@ -1148,6 +1381,10 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                     state->config.parachute_jump_enabled = !state->config.parachute_jump_enabled;
                     saveAndNotify(state->config.parachute_jump_enabled ? L"Parachute jump enabled" : L"Parachute jump disabled");
                     break;
+                case ID_BEH_IDLE_ANIM:
+                    state->config.idle_animations_enabled = !state->config.idle_animations_enabled;
+                    saveAndNotify(state->config.idle_animations_enabled ? L"Idle animations enabled" : L"Idle animations disabled");
+                    break;
                 case ID_BEH_DESKTOP_ROAM:
                     state->config.desktop_roaming_enabled = !state->config.desktop_roaming_enabled;
                     saveAndNotify(state->config.desktop_roaming_enabled ? L"Desktop roaming enabled" : L"Desktop roaming disabled");
@@ -1178,6 +1415,7 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                     state->config.random_activities_enabled = true;
                     state->config.automatic_jumping_enabled = true;
                     state->config.parachute_jump_enabled = true;
+                    state->config.idle_animations_enabled = true;
                     state->config.desktop_roaming_enabled = true;
                     saveAndNotify(L"Behavior settings reset to defaults!");
                     break;
@@ -1318,6 +1556,12 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                 case ID_APP_BTN_OPEN_SKINS:
                     if (state->onAction) state->onAction("open_skins_dir");
                     state->statusMessage = L"Opening skins directory in Explorer...";
+                    InvalidateRect(hwnd, NULL, FALSE);
+                    break;
+                case ID_APP_BTN_REFRESH_SKINS:
+                    state->refreshDiscoveredSkins();
+                    if (state->onAction) state->onAction("refresh_skins");
+                    state->statusMessage = L"Found " + std::to_wstring(state->discoveredSkins.size()) + L" custom skin(s) in %APPDATA%\\Cato\\skins\\";
                     InvalidateRect(hwnd, NULL, FALSE);
                     break;
                 case ID_APP_BTN_RESTORE_DEFAULT_SKIN:
@@ -1509,7 +1753,7 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                     saveAndNotify(L"Interval: " + std::to_wstring(state->config.eye_break_interval_secs / 60) + L"m");
                     break;
                 case ID_REM_INT_EDIT: {
-                    if (state->hwndEdit && IsWindow(state->hwndEdit)) DestroyWindow(state->hwndEdit);
+                    if (state->hwndEdit) closeInlineEdit(hwnd, state, false);
                     int pad = state->scaleDpi(4);
                     int boxX = clickedRc.left + pad;
                     int boxY = clickedRc.top + pad;
@@ -1547,7 +1791,7 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                     saveAndNotify(L"Duration: " + std::to_wstring(state->config.eye_break_duration_secs) + L"s");
                     break;
                 case ID_REM_DUR_EDIT: {
-                    if (state->hwndEdit && IsWindow(state->hwndEdit)) DestroyWindow(state->hwndEdit);
+                    if (state->hwndEdit) closeInlineEdit(hwnd, state, false);
                     int pad = state->scaleDpi(4);
                     int boxX = clickedRc.left + pad;
                     int boxY = clickedRc.top + pad;
@@ -1636,6 +1880,7 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                         state->config.mode = PetMode::Balanced;
                         state->config.updateStartWithWindows();
                         state->updateBrushes(getThemePalette(state->config.theme));
+                        applyWindowDarkTitleBar(hwnd, state->config.theme);
                         saveAndNotify(L"All settings restored to factory defaults!");
                     }
                     break;
@@ -1656,6 +1901,10 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
             GetClientRect(hwnd, &clientRc);
             int width = clientRc.right - clientRc.left;
             int height = clientRc.bottom - clientRc.top;
+            if (width <= 0 || height <= 0) {
+                EndPaint(hwnd, &ps);
+                return 0;
+            }
 
             HDC memDC = CreateCompatibleDC(hdc);
             HBITMAP memBM = CreateCompatibleBitmap(hdc, width, height);
@@ -1705,8 +1954,8 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                 { SettingsTab::Advanced,   L"\u26A1",  L"Advanced",       ID_TAB_ADVANCED }
             };
 
-            int tabY = state->scaleDpi(70);
-            int tabH = state->scaleDpi(32);
+            int tabY = state->scaleDpi(68);
+            int tabH = state->scaleDpi(30);
             int tabSpacing = state->scaleDpi(4);
             int tabMargin = state->scaleDpi(10);
 
@@ -1716,22 +1965,28 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                 RECT tabRc = { tabMargin, tabY, sbW - tabMargin, tabY + tabH };
 
                 if (isActive) {
-                    drawRoundedBox(memDC, tabRc.left, tabRc.top, tabRc.right, tabRc.bottom, state->scaleDpi(16), pal.accent, pal.accent);
+                    drawGlassCard(memDC, tabRc.left, tabRc.top, tabRc.right, tabRc.bottom, state->scaleDpi(10), pal.accent, pal.accentHover, pal.accentHover);
+                    // Glowing left pill accent bar
+                    RECT barRc = { tabRc.left + state->scaleDpi(4), tabRc.top + state->scaleDpi(6), tabRc.left + state->scaleDpi(7), tabRc.bottom - state->scaleDpi(6) };
+                    drawRoundedBox(memDC, barRc.left, barRc.top, barRc.right, barRc.bottom, state->scaleDpi(3), 0x00FFFFFF, 0x00FFFFFF);
                 } else if (isHovered) {
-                    drawRoundedBox(memDC, tabRc.left, tabRc.top, tabRc.right, tabRc.bottom, state->scaleDpi(16), pal.cardBg, pal.cardBorder);
+                    drawRoundedBox(memDC, tabRc.left, tabRc.top, tabRc.right, tabRc.bottom, state->scaleDpi(10), pal.cardBg, pal.cardBorder);
                 }
 
                 COLORREF textColor = isActive ? 0x00FFFFFF : (isHovered ? pal.textMain : pal.textSub);
                 std::wstring tabText = std::wstring(item.icon) + L"  " + item.label;
-                drawTextWithFont(memDC, tabText, tabRc.left + state->scaleDpi(14), tabRc.top + (tabH - state->scaleDpi(15)) / 2, textColor, state->fontTab);
+                drawTextWithFont(memDC, tabText, tabRc.left + state->scaleDpi(15), tabRc.top + (tabH - state->scaleDpi(15)) / 2, textColor, state->fontTab);
 
                 state->registerHitBox(tabRc, item.controlId);
                 tabY += tabH + tabSpacing;
             }
 
-            // Sidebar Footer
-            drawTextWithFont(memDC, L"Play & be happy :)", state->scaleDpi(16), height - state->scaleDpi(34), pal.accent, state->fontSmall);
-            drawTextWithFont(memDC, L"v1.3.1 \u2022 Hardened Edition", state->scaleDpi(16), height - state->scaleDpi(18), pal.textSub, state->fontSmall);
+            // Sidebar Footer with crisp hairline divider (never overlaps tab 11)
+            int footerTop = std::max(tabY + state->scaleDpi(8), height - state->scaleDpi(44));
+            RECT footSep = { state->scaleDpi(14), footerTop, sbW - state->scaleDpi(14), footerTop + 1 };
+            drawSolidRect(memDC, footSep, pal.sidebarBorder);
+            drawTextWithFont(memDC, L"Play & be happy :)", state->scaleDpi(16), footerTop + state->scaleDpi(8), pal.accent, state->fontSmall);
+            drawTextWithFont(memDC, L"v1.3.2 \u2022 Smooth Glass", state->scaleDpi(16), footerTop + state->scaleDpi(24), pal.textSub, state->fontSmall);
 
             // Right Content Area Viewport
             int contentX = sbW + state->scaleDpi(24);
@@ -1852,6 +2107,10 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                         drawToggleCard(memDC, state, pal, rcG4, L"Parachute Jump Enabled", L"Equip Cato with a parachute for dramatic aerial leaps", state->config.parachute_jump_enabled, ID_BEH_PARACHUTE_TOGGLE);
                         virtualY += tH + sp;
 
+                        RECT rcG4b = { contentX, virtualY, contentX + cardW, virtualY + tH };
+                        drawToggleCard(memDC, state, pal, rcG4b, L"Idle Animations", L"Enable grooming, scratching, and resting idle animations", state->config.idle_animations_enabled, ID_BEH_IDLE_ANIM);
+                        virtualY += tH + sp;
+
                         RECT rcG5 = { contentX, virtualY, contentX + cardW, virtualY + tH };
                         drawToggleCard(memDC, state, pal, rcG5, L"Desktop Roaming", L"Allow Cato to wander freely across your entire monitor", state->config.desktop_roaming_enabled, ID_BEH_DESKTOP_ROAM);
                         virtualY += tH + sp;
@@ -1960,6 +2219,10 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                         RECT rcS4 = { contentX + 3 * (bW4 + btnGap), virtualY, contentX + cardW, virtualY + bH };
                         drawSegmentedButton(memDC, state, pal, rcS4, L"Sprint (3.0x)", std::abs(state->config.cursor_follow_speed - 3.0f) < 0.1f, ID_CUR_SPD_INSTANT);
                         virtualY += bH + state->scaleDpi(16);
+
+                        RECT rcOnlyVis = { contentX, virtualY, contentX + cardW, virtualY + tH };
+                        drawToggleCard(memDC, state, pal, rcOnlyVis, L"Only Track When Cato Is Visible", L"Pause cursor tracking automatically whenever Cato is hidden", state->config.cursor_only_when_visible, ID_CUR_ONLY_VISIBLE);
+                        virtualY += tH + state->scaleDpi(14);
 
                         RECT rcReassure = { contentX, virtualY, contentX + cardW, virtualY + state->scaleDpi(44) };
                         drawRoundedBox(memDC, rcReassure.left, rcReassure.top, rcReassure.right, rcReassure.bottom, state->scaleDpi(8), pal.cardBg, pal.cardBorder);
@@ -2081,6 +2344,16 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                         drawToggleCard(memDC, state, pal, rcAuto, L"Automatic Mood Transitions", L"Adapts naturally to petting, dragging, toys, and night time", state->config.auto_emotions_enabled, ID_EMO_AUTO_CHANGE);
                         virtualY += tH + state->scaleDpi(16);
 
+                        drawTextWithFont(memDC, L"Emotion Display Duration:", contentX, virtualY, pal.textMain, state->fontSection);
+                        virtualY += state->scaleDpi(22);
+                        RECT rcED1 = { contentX, virtualY, contentX + bW3, virtualY + bH };
+                        drawSegmentedButton(memDC, state, pal, rcED1, L"Brief (2s)", state->config.emotion_duration_secs == 2, ID_EMO_DUR_2S);
+                        RECT rcED2 = { contentX + bW3 + btnGap, virtualY, contentX + 2 * bW3 + btnGap, virtualY + bH };
+                        drawSegmentedButton(memDC, state, pal, rcED2, L"Normal (3s)", state->config.emotion_duration_secs == 3, ID_EMO_DUR_3S);
+                        RECT rcED3 = { contentX + 2 * (bW3 + btnGap), virtualY, contentX + cardW, virtualY + bH };
+                        drawSegmentedButton(memDC, state, pal, rcED3, L"Extended (5s)", state->config.emotion_duration_secs == 5, ID_EMO_DUR_5S);
+                        virtualY += bH + state->scaleDpi(16);
+
                         drawTextWithFont(memDC, L"Test Expression Reaction (Click to Trigger):", contentX, virtualY, pal.textMain, state->fontSection);
                         virtualY += state->scaleDpi(22);
                         int bW7 = (cardW - 6 * btnGap) / 7;
@@ -2111,8 +2384,14 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
 
                 case SettingsTab::Appearance: {
                     drawTextWithFont(memDC, L"Appearance & Skin Manager", contentX, virtualY, pal.textMain, state->fontTitle);
-                    drawTextWithFont(memDC, L"Choose built-in handcrafted breeds or import custom PNG spritesheets", contentX, virtualY + state->scaleDpi(26), pal.textSub, state->fontSub);
-                    virtualY += state->scaleDpi(56);
+                    drawTextWithFont(memDC, L"Choose built-in handcrafted breeds, accessories, or import custom PNG spritesheets", contentX, virtualY + state->scaleDpi(26), pal.textSub, state->fontSub);
+                    virtualY += state->scaleDpi(54);
+
+                    // Live Animated Companion Preview Card
+                    int previewH = state->scaleDpi(126);
+                    RECT rcPreview = { contentX, virtualY, contentX + cardW, virtualY + previewH };
+                    drawLiveCatPreview(memDC, state, pal, rcPreview);
+                    virtualY += previewH + state->scaleDpi(16);
 
                     // Master Toggle
                     RECT rcMaster = { contentX, virtualY, contentX + cardW, virtualY + tH };
@@ -2202,11 +2481,42 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                     drawSegmentedButton(memDC, state, pal, rcQ2, L"Retro (30 FPS Low CPU)", is30Fps, ID_APP_QUAL_30);
                     virtualY += bH + state->scaleDpi(16);
 
-                    RECT rcBtnSkins = { contentX, virtualY, contentX + bW2, virtualY + state->scaleDpi(34) };
-                    drawActionButton(memDC, state, pal, rcBtnSkins, L"\U0001F4C2 Open Skins Directory", true, ID_APP_BTN_OPEN_SKINS);
+                    // Installed Custom Skins Selector
+                    if (state->config.custom_skins_enabled) {
+                        drawTextWithFont(memDC, L"Installed Custom Skins (%APPDATA%\\Cato\\skins\\):", contentX, virtualY, pal.textMain, state->fontSection);
+                        virtualY += state->scaleDpi(22);
+                        if (state->discoveredSkins.empty()) {
+                            RECT rcEmpty = { contentX, virtualY, contentX + cardW, virtualY + state->scaleDpi(38) };
+                            drawRoundedBox(memDC, rcEmpty.left, rcEmpty.top, rcEmpty.right, rcEmpty.bottom, state->scaleDpi(8), pal.cardBg, pal.cardBorder);
+                            drawTextWithFont(memDC, L"No custom skin folders found yet. Add a folder with skin.json + sprites.png and click Refresh.", contentX + state->scaleDpi(12), virtualY + state->scaleDpi(11), pal.textSub, state->fontSmall);
+                            virtualY += state->scaleDpi(46);
+                        } else {
+                            int cols = 3;
+                            int skW = (cardW - (cols - 1) * btnGap) / cols;
+                            for (size_t i = 0; i < state->discoveredSkins.size(); ++i) {
+                                int col = (int)(i % cols);
+                                int rowX = contentX + col * (skW + btnGap);
+                                int rowR = (col == cols - 1) ? (contentX + cardW) : (rowX + skW);
+                                RECT rcSk = { rowX, virtualY, rowR, virtualY + bH };
+                                bool isSel = (state->config.active_custom_skin == state->discoveredSkins[i]);
+                                drawSegmentedButton(memDC, state, pal, rcSk, utf8ToWideUi(state->discoveredSkins[i]), isSel, ID_APP_CUSTOM_SKIN_BASE + (int)i);
+                                if (col == cols - 1 || i + 1 == state->discoveredSkins.size()) {
+                                    virtualY += bH + btnGap;
+                                }
+                            }
+                            virtualY += state->scaleDpi(8);
+                        }
+                    }
 
-                    RECT rcBtnDefSkin = { contentX + bW2 + btnGap, virtualY, contentX + cardW, virtualY + state->scaleDpi(34) };
-                    drawActionButton(memDC, state, pal, rcBtnDefSkin, L"\u21BA Restore Default Built-in Skin", false, ID_APP_BTN_RESTORE_DEFAULT_SKIN);
+                    int bW3_sk = (cardW - 2 * btnGap) / 3;
+                    RECT rcBtnSkins = { contentX, virtualY, contentX + bW3_sk, virtualY + state->scaleDpi(34) };
+                    drawActionButton(memDC, state, pal, rcBtnSkins, L"\U0001F4C2 Open Skins Folder", true, ID_APP_BTN_OPEN_SKINS);
+
+                    RECT rcBtnRef = { contentX + bW3_sk + btnGap, virtualY, contentX + 2 * bW3_sk + btnGap, virtualY + state->scaleDpi(34) };
+                    drawActionButton(memDC, state, pal, rcBtnRef, L"\u21BB Refresh Skins", false, ID_APP_BTN_REFRESH_SKINS);
+
+                    RECT rcBtnDefSkin = { contentX + 2 * (bW3_sk + btnGap), virtualY, contentX + cardW, virtualY + state->scaleDpi(34) };
+                    drawActionButton(memDC, state, pal, rcBtnDefSkin, L"\u21BA Default Built-in", false, ID_APP_BTN_RESTORE_DEFAULT_SKIN);
                     virtualY += state->scaleDpi(34) + state->scaleDpi(16);
 
                     RECT rcReset = { contentX, virtualY, contentX + state->scaleDpi(210), virtualY + state->scaleDpi(32) };
@@ -2243,6 +2553,30 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                         drawSegmentedButton(memDC, state, pal, rcD3, L"Always Day", state->config.day_night_mode == 2, ID_DN_MODE_DAY);
                         RECT rcD4 = { contentX + 3 * (bW4 + btnGap), virtualY, contentX + cardW, virtualY + bH };
                         drawSegmentedButton(memDC, state, pal, rcD4, L"Always Night", state->config.day_night_mode == 3, ID_DN_MODE_NIGHT);
+                        virtualY += bH + state->scaleDpi(16);
+
+                        // Day & Night Automatic Schedule Hours
+                        int bW3_dn = (cardW - 2 * btnGap) / 3;
+                        drawTextWithFont(memDC, L"Daytime Start Hour:", contentX, virtualY, pal.textMain, state->fontSection);
+                        virtualY += state->scaleDpi(22);
+                        RECT rcDH1 = { contentX, virtualY, contentX + bW3_dn, virtualY + bH };
+                        drawSegmentedButton(memDC, state, pal, rcDH1, L"06:00 AM", state->config.day_start_hour == 6, ID_DN_START_DAY_6);
+                        RECT rcDH2 = { contentX + bW3_dn + btnGap, virtualY, contentX + 2 * bW3_dn + btnGap, virtualY + bH };
+                        drawSegmentedButton(memDC, state, pal, rcDH2, L"07:00 AM", state->config.day_start_hour == 7, ID_DN_START_DAY_7);
+                        RECT rcDH3 = { contentX + 2 * (bW3_dn + btnGap), virtualY, contentX + cardW, virtualY + bH };
+                        drawSegmentedButton(memDC, state, pal, rcDH3, L"08:00 AM", state->config.day_start_hour == 8, ID_DN_START_DAY_8);
+                        virtualY += bH + state->scaleDpi(16);
+
+                        drawTextWithFont(memDC, L"Nighttime Start Hour:", contentX, virtualY, pal.textMain, state->fontSection);
+                        virtualY += state->scaleDpi(22);
+                        RECT rcNH1 = { contentX, virtualY, contentX + bW4, virtualY + bH };
+                        drawSegmentedButton(memDC, state, pal, rcNH1, L"19:00", state->config.night_start_hour == 19, ID_DN_START_NIGHT_19);
+                        RECT rcNH2 = { contentX + bW4 + btnGap, virtualY, contentX + 2 * bW4 + btnGap, virtualY + bH };
+                        drawSegmentedButton(memDC, state, pal, rcNH2, L"20:00", state->config.night_start_hour == 20, ID_DN_START_NIGHT_20);
+                        RECT rcNH3 = { contentX + 2 * (bW4 + btnGap), virtualY, contentX + 3 * bW4 + 2 * btnGap, virtualY + bH };
+                        drawSegmentedButton(memDC, state, pal, rcNH3, L"21:00", state->config.night_start_hour == 21, ID_DN_START_NIGHT_21);
+                        RECT rcNH4 = { contentX + 3 * (bW4 + btnGap), virtualY, contentX + cardW, virtualY + bH };
+                        drawSegmentedButton(memDC, state, pal, rcNH4, L"22:00", state->config.night_start_hour == 22, ID_DN_START_NIGHT_22);
                         virtualY += bH + state->scaleDpi(16);
 
                         RECT rcT1 = { contentX, virtualY, contentX + cardW, virtualY + tH };
@@ -2495,7 +2829,7 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                     // Version card
                     RECT rcCard = { contentX, virtualY, contentX + cardW, virtualY + state->scaleDpi(90) };
                     drawGlassCard(memDC, rcCard.left, rcCard.top, rcCard.right, rcCard.bottom, state->scaleDpi(8), pal.cardBg, pal.cardBorder, pal.cardHighlight);
-                    drawTextWithFont(memDC, L"Installed Version: v1.3.1 (Official Stable Release)", contentX + state->scaleDpi(16), virtualY + state->scaleDpi(14), pal.textMain, state->fontBodyBold);
+                    drawTextWithFont(memDC, L"Installed Version: v1.3.2 (Official Stable Release)", contentX + state->scaleDpi(16), virtualY + state->scaleDpi(14), pal.textMain, state->fontBodyBold);
                     drawTextWithFont(memDC, L"Release Channel: Stable Production \u2022 Verified SHA-256 Checksums", contentX + state->scaleDpi(16), virtualY + state->scaleDpi(36), pal.textSub, state->fontSmall);
                     drawTextWithFont(memDC, L"Repository: https://github.com/cathaxor/cato", contentX + state->scaleDpi(16), virtualY + state->scaleDpi(56), pal.accent, state->fontSmall);
                     virtualY += state->scaleDpi(90) + state->scaleDpi(16);
@@ -2528,14 +2862,14 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                             rowIdx++;
                         }
                     } else {
-                        drawTextWithFont(memDC, L"What's New in Cato v1.3.1 \u2014 Hardened Security & Stability Release:", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(12), pal.accent, state->fontBodyBold);
-                        drawTextWithFont(memDC, L"\u2022 Custom Accessories: 6 wearable items (Top Hat, Sunglasses, Party Hat, Winter Beanie, Bowtie, Crown)!", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(32), pal.textMain, state->fontSmall);
-                        drawTextWithFont(memDC, L"\u2022 Parachute Escape: When perched apps close/minimize, Cato glides down on a parachute to sit on desktop!", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(50), pal.textMain, state->fontSmall);
-                        drawTextWithFont(memDC, L"\u2022 Motion-Vector Wake Trailing: Cato trails naturally behind the cursor path (Picone Picone Asbe)", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(68), pal.textMain, state->fontSmall);
-                        drawTextWithFont(memDC, L"\u2022 Feline Gait Switching: Smooth walking pace when close and agile sprinting when far (Aste Aste Haita)", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(86), pal.textMain, state->fontSmall);
-                        drawTextWithFont(memDC, L"\u2022 Full Cat Sound System: 8 procedural 16-bit PCM sounds with granular toggles & test buttons", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(104), pal.textMain, state->fontSmall);
-                        drawTextWithFont(memDC, L"\u2022 Hardened Audit Fixes: Thread-safe SHA-256 updater, lock-free crash logger, exact palette breeds", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(122), pal.textMain, state->fontSmall);
-                        drawTextWithFont(memDC, L"\u2022 Multi-Monitor & Dual-Display seamless instant tracking & real-clock 20-20-20 vision breaks", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(140), pal.textMain, state->fontSmall);
+                        drawTextWithFont(memDC, L"What's New in Cato v1.3.2 \u2014 Smooth Glass UI & Final Hardening Release:", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(12), pal.accent, state->fontBodyBold);
+                        drawTextWithFont(memDC, L"\u2022 1 ms Precision Frame Pacing: Silky-smooth 60 FPS desktop movement, rounded multi-monitor rendering & reduced DWM churn", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(32), pal.textMain, state->fontSmall);
+                        drawTextWithFont(memDC, L"\u2022 Modern Glass UI Overhaul: True RGB themes, live animated Cato + Custom Skin preview, & smooth inertia scrolling", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(50), pal.textMain, state->fontSmall);
+                        drawTextWithFont(memDC, L"\u2022 Complete Settings & About Polish: Every control rendered, theme-synced About dialog, keyboard nav & hover cursors", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(68), pal.textMain, state->fontSmall);
+                        drawTextWithFont(memDC, L"\u2022 Software Renderer Fallback: Automatic CPU fallback keeps Cato visible even on RDP/VM machines without WGL", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(86), pal.textMain, state->fontSmall);
+                        drawTextWithFont(memDC, L"\u2022 Atomic Config & Hardened Updater: Crash-safe atomic saves, HTTP status validation, & safe batch updater paths", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(104), pal.textMain, state->fontSmall);
+                        drawTextWithFont(memDC, L"\u2022 Physics & Gravity Polish: Smooth dismount gravity, zero-warning MSVC /W4 + /analyze clean compilation", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(122), pal.textMain, state->fontSmall);
+                        drawTextWithFont(memDC, L"\u2022 6 Breeds, 6 Accessories, Parachute Escape, 8 Procedural Cat Sounds & Real-Clock 20-20-20 Vision Breaks", contentX + state->scaleDpi(14), virtualY + state->scaleDpi(140), pal.textMain, state->fontSmall);
                     }
                     virtualY += notesCardH + state->scaleDpi(16);
 
@@ -2576,8 +2910,12 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
             state->clipHitBoxesToViewport = false;
             int totalContentH = virtualY + state->scrollY - viewportY;
             state->maxScrollY = std::max(0, totalContentH - viewportH);
+            bool needClampRepaint = false;
             if (state->scrollY > state->maxScrollY) {
                 state->scrollY = state->maxScrollY;
+                state->targetScrollY = std::min(state->targetScrollY, state->maxScrollY);
+                state->smoothScrollY = (float)state->scrollY;
+                needClampRepaint = true;
             }
 
             SelectClipRgn(memDC, NULL);
@@ -2599,20 +2937,36 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
                 state->maxThumbTravel = maxThumbTravel;
                 int thumbTop = sbTop + (int)((float)state->scrollY / (float)state->maxScrollY * maxThumbTravel);
 
+                state->scrollTrackRc = { sbX - state->scaleDpi(4), sbTop, sbX + sbTrackW + state->scaleDpi(4), sbBot };
                 state->scrollThumbRc = { sbX - state->scaleDpi(4), thumbTop, sbX + sbTrackW + state->scaleDpi(4), thumbTop + thumbH };
                 COLORREF thumbCol = state->isDraggingScrollbar ? pal.accentHover : pal.accent;
                 drawRoundedBox(memDC, sbX, thumbTop, sbX + sbTrackW, thumbTop + thumbH, sbTrackW, thumbCol, thumbCol);
             } else {
+                state->scrollTrackRc = {0, 0, 0, 0};
                 state->scrollThumbRc = {0, 0, 0, 0};
             }
 
-            // Bottom Status Bar
-            RECT statRc = { sbW, height - state->scaleDpi(38), width, height };
+            // Bottom Status Bar with live emerald status dot & active theme pill
+            int sbBarTop = height - state->scaleDpi(38);
+            RECT statRc = { sbW, sbBarTop, width, height };
             drawSolidRect(memDC, statRc, pal.sidebar);
-            RECT statBorderRc = { sbW, height - state->scaleDpi(38), width, height - state->scaleDpi(37) };
+            RECT statBorderRc = { sbW, sbBarTop, width, sbBarTop + 1 };
             drawSolidRect(memDC, statBorderRc, pal.sidebarBorder);
 
-            drawTextWithFont(memDC, state->statusMessage, sbW + state->scaleDpi(20), height - state->scaleDpi(26), pal.accent, state->fontSmall);
+            int dotSz = state->scaleDpi(8);
+            int dotX = sbW + state->scaleDpi(18);
+            int dotY = sbBarTop + (state->scaleDpi(38) - dotSz) / 2;
+            drawRoundedBox(memDC, dotX, dotY, dotX + dotSz, dotY + dotSz, dotSz, RGB(16, 185, 129), RGB(16, 185, 129));
+            drawTextWithFont(memDC, state->statusMessage, dotX + dotSz + state->scaleDpi(10), sbBarTop + state->scaleDpi(12), pal.textMain, state->fontSmall);
+
+            std::wstring rightPill = utf8ToWideUi(state->config.theme) + L" \u2022 " + ((state->config.anim_quality.find("30") != std::string::npos) ? L"30 FPS" : L"60 FPS");
+            RECT pillRc = { width - state->scaleDpi(176), sbBarTop + state->scaleDpi(8), width - state->scaleDpi(14), height - state->scaleDpi(8) };
+            drawRoundedBox(memDC, pillRc.left, pillRc.top, pillRc.right, pillRc.bottom, state->scaleDpi(10), pal.cardBg, pal.cardBorder);
+            HFONT oldPf = (HFONT)SelectObject(memDC, state->fontSmall);
+            SetTextColor(memDC, pal.textSub);
+            SetBkMode(memDC, TRANSPARENT);
+            DrawTextW(memDC, rightPill.c_str(), -1, &pillRc, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+            SelectObject(memDC, oldPf);
 
             // Blit double buffer to screen
             BitBlt(hdc, 0, 0, width, height, memDC, 0, 0, SRCCOPY);
@@ -2622,11 +2976,15 @@ LRESULT CALLBACK SettingsWindow::wndProc(HWND hwnd, UINT msg, WPARAM wParam, LPA
             DeleteDC(memDC);
 
             EndPaint(hwnd, &ps);
+            if (needClampRepaint) {
+                InvalidateRect(hwnd, NULL, FALSE);
+            }
             return 0;
         }
 
         case WM_DESTROY: {
             KillTimer(hwnd, 202);
+            KillTimer(hwnd, 203);
             if (state) {
                 state->cleanup();
                 delete state;

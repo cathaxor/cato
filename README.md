@@ -9,7 +9,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D6?style=flat-square&logo=windows)](https://github.com/cathaxor/cato)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?style=flat-square&logo=c%2B%2B)](https://en.cppreference.com/w/cpp/20)
 [![OpenGL](https://img.shields.io/badge/Graphics-OpenGL%20Hardware%20Accelerated-5586A4?style=flat-square&logo=opengl)](https://www.opengl.org/)
-[![Version](https://img.shields.io/badge/Version-1.3.1%20Stable-success?style=flat-square)](https://github.com/cathaxor/cato/releases)
+[![Version](https://img.shields.io/badge/Version-1.3.2%20Stable-success?style=flat-square)](https://github.com/cathaxor/cato/releases)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
 *"Play & be happy :)"*
@@ -124,13 +124,13 @@ Cato supports **6 custom handcrafted wearable accessories** with state-adaptive 
 - **Custom Skin PNG Importer**: Drop any custom 48x64 PNG sprite sheet into `%APPDATA%\Cato\skins\` to bring your own cat to life!
 
 ### 8. Modern Glass Acrylic Settings Interface
-- Frosted dark obsidian glass card design with 1px specular reflection rim and Windows 11 Acrylic / Mica backdrop support.
+- Frosted glass card design across 4 true-RGB themes (`Pixel Dark`, `Pixel Light`, `Midnight Blue`, `Cyberpunk Neon`) with 1px specular reflection rims, smooth inertia scrolling, live animated Cato + Custom Skin preview, and Windows 11 Acrylic / Mica backdrop support.
 - **11 Categorized Settings Tabs**:
   `General`, `Behavior`, `Cursor Chase`, `Toy Play`, `Emotions`, `Skins & Looks`, `Day & Night`, `Sounds`, `Timer & Breaks`, `Update Center`, and `Advanced`.
 - **Bidirectional Live Sync**: Every toggle, slider, or mode changed in the System Tray or GUI updates immediately in real time.
 
 ### 9. Complete Update Center
-- Direct GitHub Releases API integration with semantic version comparison (`v1.3.1`) and verified `SHA256SUMS.txt` integrity checks.
+- Direct GitHub Releases API integration with semantic version comparison (`v1.3.2`), HTTP status validation, and fail-closed `SHA256SUMS.txt` integrity checks.
 - Live animated download progress bar with 120ms UI refresh timer.
 - Safe automated installer launching and seamless background updater helper.
 
@@ -149,12 +149,12 @@ Cato supports **6 custom handcrafted wearable accessories** with state-adaptive 
 ## Download & Installation
 
 ### Option 1: Windows Installer (Recommended)
-1. Download **`Cato-v1.3.1-Setup-x64.exe`** from [Releases](https://github.com/cathaxor/cato/releases).
+1. Download **`Cato-v1.3.2-Setup-x64.exe`** from [Releases](https://github.com/cathaxor/cato/releases).
 2. Run the installer.
 3. Launch Cato from the desktop shortcut or Start Menu.
 
 ### Option 2: Portable ZIP
-1. Download **`Cato-v1.3.1-Portable-x64.zip`** from [Releases](https://github.com/cathaxor/cato/releases).
+1. Download **`Cato-v1.3.2-Portable-x64.zip`** from [Releases](https://github.com/cathaxor/cato/releases).
 2. Extract the ZIP into any folder of your choice.
 3. Double-click **`Cato.exe`**. Zero installation or admin rights required!
 
@@ -164,9 +164,9 @@ Cato supports **6 custom handcrafted wearable accessories** with state-adaptive 
 
 | Artifact File | Size | SHA-256 Checksum |
 | :--- | :---: | :--- |
-| **`Cato-v1.3.1-Setup-x64.exe`** | 2,917.7 KB | `7C1147527822A57212E064C17B63FCA26C5B32F992262E8B3D9BC087AEE558C0` |
-| **`Cato-v1.3.1-Portable-x64.zip`** | 784.0 KB | `F4FF872720E9E845274493A85B91D28CDEBAEBBC06D7FB8C9546847277D95427` |
-| **`Cato.exe`** | 1,194.0 KB | `D816B271C2577D566FEAAC30CFEE574BACF9BC67DF6480359B692A321A5819D0` |
+| **`Cato-v1.3.2-Setup-x64.exe`** | 2,926.7 KB | `F59111A419BDDF8895E90FA86CB47A1CAD3D16AE0FB12C25415CF7E9754C2C1B` |
+| **`Cato-v1.3.2-Portable-x64.zip`** | 794.6 KB | `55EE80D28BF0F26DF56A96E73BAB06DA3F880B0F3E088467BF2782687C22E593` |
+| **`Cato.exe`** | 1,219.0 KB | `94529C68DFD75D2C429E553B1459D36F31D57F3C6945E6F0395261D16EF782BA` |
 
 ---
 

@@ -27,8 +27,9 @@ void CursorInteractionController::update(uint64_t tick, float catX, float catY, 
     POINT pt;
     if (!GetCursorPos(&pt)) return;
 
-    if (m_lastCursorPos.x == 0 && m_lastCursorPos.y == 0) {
+    if (!m_hasLastCursorPos) {
         m_lastCursorPos = pt;
+        m_hasLastCursorPos = true;
     }
 
     // Calculate cursor movement speed
