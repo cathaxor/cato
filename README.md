@@ -1,62 +1,214 @@
-# Cato v1.3.0 — The Royal Accessories & Living Companion Release 🐾🎩
+# Cato — The Living Desktop Companion (C++20 / Win32 / OpenGL)
 
-Meet **Cato**, a native, ultra-lightweight, hardware-accelerated desktop cat companion engineered in C++20 using the Win32 API and OpenGL. Cato wanders your desktop, trails behind your cursor, perches on application window title bars, swats interactive physical toys, glides down with emergency parachutes when applications close, purrs with an in-memory procedural feline sound synthesizer, and wears custom pixel-art hats and glasses!
+<div align="center">
 
-This release provides both an official Windows installer (`Cato-v1.3.0-Setup-x64.exe`) and a completely standalone portable archive package (`Cato-v1.3.0-Portable-x64.zip`) with **zero external dependencies** and zero admin rights required.
+![Cato Banner](resources/cato.ico)
 
----
+**Cato** is an adorable, high-performance, pixel-art desktop cat companion natively engineered in **C++20** using the **Windows API (Win32)** and hardware-accelerated **OpenGL**. Cato roams smoothly across your desktop, trails naturally behind your mouse cursor, climbs and perches on active application window ledges, swats bouncing toys, purrs, meows, and promotes healthy vision with interactive 20-20-20 screen-time reminders.
 
-### 🌟 What's New in v1.3.0
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D6?style=flat-square&logo=windows)](https://github.com/cathaxor/cato)
+[![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C?style=flat-square&logo=c%2B%2B)](https://en.cppreference.com/w/cpp/20)
+[![OpenGL](https://img.shields.io/badge/Graphics-OpenGL%20Hardware%20Accelerated-5586A4?style=flat-square&logo=opengl)](https://www.opengl.org/)
+[![Version](https://img.shields.io/badge/Version-1.3.1%20Stable-success?style=flat-square)](https://github.com/cathaxor/cato/releases)
+[![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-1. **🎩 Custom Wearable Accessories (Hats & Glasses)**:
-   - **🎩 Top Hat**: Classic gentleman black top hat with ruby crimson silk ribbon band and gold center buckle.
-   - **🕶️ Sunglasses**: Sleek thug life pixel sunglasses with jet-black lenses, reflection glint, and nose bridge.
-   - **🥳 Party Hat**: Festive striped cone hat with vibrant colors and an animated golden tassel/pom-pom!
-   - **❄️ Winter Beanie**: Warm red knit winter beanie with snowflake cross stitches, cream cuff rim, and fluffy pom-pom.
-   - **🎀 Bowtie**: Dapper crimson bowtie attached to Cato's collar with flaring wings and gold center clasp.
-   - **👑 Royal Crown**: Imperial golden crown with 3 peaks, inlaid with Ruby, Sapphire, and Emerald gems, featuring periodic royal shimmer sparkles!
-   - **Equip Live Anytime**: Switch accessories via the **Accessories ▸** System Tray menu or the **Appearance** tab in Settings with live preview!
+*"Play & be happy :)"*
 
-2. **🪂 Emergency Parachute Descent on Window Close / Minimize**:
-   - When an application window Cato is perched on closes or minimizes, Cato immediately deploys its colorful parachute canopy, lets out an alert sound, and glides gracefully down to sit comfortably on your desktop floor!
+[**Download Installer (Setup.exe)**](https://github.com/cathaxor/cato/releases) • [**Download Portable ZIP**](https://github.com/cathaxor/cato/releases) • [**Documentation**](#table-of-contents)
 
-3. **🖱️ Motion-Vector Cursor Wake Trailing ("Picone Picone Asbe")**:
-   - Cato trails smoothly behind your cursor with organic Newtonian steering curves.
-   - Dynamic Gait Switching: Relaxed walking pace when following closely, energetic sprinting with speed streaks when dashing across multi-monitor setups.
-   - Automatic Sitting: Decelerates and curls into a cozy sit after 1.2s of mouse inactivity.
-
-4. **🔊 Procedural Feline Audio Synthesizer**:
-   - 8 authentic in-memory 16-bit 44.1kHz mono PCM WAV sounds (`Meow`, `Purr`, `Chirp`, `Swat`, `Jump`, `Hiss`, `Snore`, `Reminder`) with granular toggles, test buttons, and custom disk overrides.
-
-5. **🧸 4 Interactive Desktop Toys**:
-   - `Yarn Ball`, `Red Bouncy Ball`, `Feather Wand`, and `Laser Dot` with floor gravity, bounce physics, and momentum throwing.
-
-6. **🎨 Modern Obsidian Glass Settings Interface**:
-   - Windows 11 Acrylic / Mica backdrop, 11 categorized control tabs, and instant bidirectional synchronization with the System Tray.
+</div>
 
 ---
 
-### 📦 Release Assets & SHA-256 Checksums
+## Developer & Project Information
 
-| Artifact File | Description | Size | SHA-256 Checksum |
-| :--- | :--- | :---: | :--- |
-| **`Cato-v1.3.0-Setup-x64.exe`** | Official Inno Setup Windows Installer | **2,901.6 KB** | `1271D6D98F8CC94B45F4B96D02A4528203D2FCB748D3854EE822AFAD3596C9E4` |
-| **`Cato-v1.3.0-Portable-x64.zip`** | Standalone Portable Archive Package | **760.7 KB** | `76E9A29F7EA55555A58A1A984C56E3E8285B6216067EF901E4586CB8F46B974C` |
-| **`Cato.exe`** | Standalone Production Binary | **1,137.0 KB** | `187DCB94A897C0A9685E3CE730C842DE07F6063922D3B7FDE8B390E24557ACA2` |
-
----
-
-### 🚀 Quick Start (How to Run)
-
-1. **Option 1 (Recommended)**: Download and run **`Cato-v1.3.0-Setup-x64.exe`**.
-2. **Option 2 (Portable)**: Download **`Cato-v1.3.0-Portable-x64.zip`**, extract to any folder, and double-click **`Cato.exe`**.
-3. **Controls**:
-   - **Right-Click Cato or Tray Icon**: Open the full context menu (Accessories, Personality Modes, Toys, Actions, Settings, Exit).
-   - **Left-Click & Drag**: Pick up Cato by the scruff to place it anywhere on your desktop.
-   - **Mouse Hover**: Pet Cato to make it purr!
-   - **Double-Click**: Open the complete Glass Acrylic Settings GUI.
+- **Developer**: Abdur Rahaman Abdulla (CatHaxor)
+- **GitHub**: [@cathaxor](https://github.com/cathaxor)
+- **Repository**: [cathaxor/cato](https://github.com/cathaxor/cato)
+- **Official Website**: [cathaxor.com](https://cathaxor.com)
+- **Operating System**: Windows 10 / Windows 11 (64-bit)
+- **Architecture**: Native C++20, Win32 API, OpenGL, MultiThreaded Static Runtime (`/MT`)
 
 ---
 
-**Developed with ❤️ by Abdur Rahaman Abdulla (CatHaxor)**  
+## Table of Contents
+
+- [Key Features](#key-features)
+  - [1. Custom Wearable Accessories (Hats & Glasses)](#1-custom-wearable-accessories-hats--glasses)
+  - [2. Lifelike Cursor Trailing & Locomotion](#2-lifelike-cursor-trailing--locomotion)
+  - [3. Procedural Cat Sound System](#3-procedural-cat-sound-system)
+  - [4. Desktop Toy Physics](#4-desktop-toy-physics)
+  - [5. Automatic Window Ledge Sitting & Climbing](#5-automatic-window-ledge-sitting--climbing)
+  - [6. Emotion & Reactive Expression System](#6-emotion--reactive-expression-system)
+  - [7. 32-Pose Pixel Artwork & 6 Cat Breeds](#7-32-pose-pixel-artwork--6-cat-breeds)
+  - [8. Modern Glass Acrylic Settings Interface](#8-modern-glass-acrylic-settings-interface)
+  - [9. Complete Update Center](#9-complete-update-center)
+  - [10. Multi-Monitor & Dual-Screen Support](#10-multi-monitor--dual-screen-support)
+  - [11. 20-20-20 Vision Health Reminders](#11-20-20-20-vision-health-reminders)
+- [Download & Installation](#download--installation)
+- [Release Checksums (SHA-256)](#release-checksums-sha-256)
+- [Building from Source](#building-from-source)
+- [Configuration & Customization](#configuration--customization)
+- [License](#license)
+
+---
+
+## Key Features
+
+### 1. Custom Wearable Accessories (Hats & Glasses)
+Cato supports **6 custom handcrafted wearable accessories** with state-adaptive head, eye, and collar tracking across all poses (Idle, Walk, Run, Jump, Climb, Perch, Sleep, Petting, Dragged, Parachute):
+- 🎩 **Top Hat (`TopHat`)**: Classic gentleman / magician black silk top hat with a rich ruby crimson ribbon band and polished gold center buckle clasp.
+- 🕶️ **Sunglasses (`Sunglasses`)**: Ultra-cool pixel shades / thug life sunglasses with jet-black tinted lenses, white specular reflection glint, and nose bridge.
+- 🥳 **Party Hat (`PartyHat`)**: Festive celebration cone with vibrant cyan, pink, yellow, and emerald stripes, finished with an animated sparkling golden tassel/pom-pom.
+- ❄️ **Winter Beanie (`WinterBeanie`)**: Cozy red knit winter beanie with white snowflake cross embroidery, folded ribbed cream-white rim, and fluffy pom-pom.
+- 🎀 **Bowtie (`Bowtie`)**: Dapper crimson bowtie attached to Cato's collar with flaring wings and gold center clasp.
+- 👑 **Royal Crown (`Crown`)**: Imperial golden crown with 3 regal peaks, inlaid with Ruby, Sapphire, and Emerald gemstones, featuring a periodic royal shimmer animation!
+- **Equip & Switch Anytime**: Select accessories instantly via the **Accessories ▸** System Tray context menu or via the **Appearance** tab in Settings with live real-time preview!
+
+### 2. Lifelike Cursor Trailing & Locomotion
+- **Motion-Vector Wake Trailing**: Cato runs smoothly in the wake behind the cursor motion vector (`desiredTrail = cursorPos - normCursorVelocity * trailDistance`), never obstructing the cursor tip or interfering with clicks.
+- **Dynamic Feline Gait Switching**:
+  - **Gentle Walking (`AnimState::Walk`)**: Relaxed 4-frame foot pacing (1.8 to 4.2 px/frame) when trailing closely (`dist <= 95px`) or during subtle pointer movements.
+  - **Agile Sprinting (`AnimState::Run`)**: High-energy sprint (up to 26 px/frame) with speed streaks when the cursor dashes across monitors.
+- **Organic Newtonian Steering**: Curved velocity interpolation (`accelRate = 0.18f / 0.26f`) yields smooth feline turns with real momentum, inertia, and zero jerky teleportation.
+- **Attentive Resting & Automatic Sitting**: Decelerates smoothly to a stop (`AnimState::Idle`), and curls up into a peaceful sit (`AnimState::Sit`) after 1.2s of mouse inactivity.
+- **Non-Blocking Click Pass-Through**: Full `HTTRANSPARENT` alpha hit-testing guarantees clicks pass cleanly through Cato.
+
+### 3. Procedural Cat Sound System
+- **Zero-Dependency In-Memory Synthesizer**: Generates authentic 16-bit 44.1kHz mono PCM WAV buffers in-memory via `winmm.lib` / `PlaySoundW`.
+- **8 Distinct Activity Sounds**:
+  - `Meow`: Friendly vocal greeting on petting, click, startup, or tray command.
+  - `Purr`: Rhythmic vibrating purr while hovering over Cato or resting.
+  - `Playful Chirp`: Energetic chirp during cursor chases and toy batting.
+  - `Toy Swat`: Crisp percussion swoosh when batting yarn, balls, or lasers.
+  - `Agile Jump`: Swift airy swoosh on acrobatic vertical leaps.
+  - `Grumpy Hiss`: Annoyed raspy hiss when dragged abruptly across the desktop.
+  - `Sleep Snoring`: Gentle micro-snore emitted during sleep cycles.
+  - `Reminder Chime`: Harmonic focus alert for the 20-20-20 vision reminder.
+- **Granular Controls & Custom WAV Overrides**: Individual ON/OFF switches for each sound, master volume slider (Mute, 30%, 70%, 100%), inline test preview buttons, and custom `.wav` override support in `%APPDATA%\Cato\sounds\`.
+
+### 4. Desktop Toy Physics
+- **4 Interactive Toys**:
+  - `Yarn Ball`: Classic rolled yarn with soft rolling resistance and momentum swatting.
+  - `Red Bouncy Ball`: High-elasticity bouncy rubber ball with gravity and floor dampening.
+  - `Feather Wand`: Lightweight floating feather toy that sways in the air.
+  - `Laser Dot`: Playful red laser dot that darts alongside the mouse cursor.
+- **Interactive Swatting & Batting**: Drag and throw toys with mouse momentum, or watch Cato autonomously stalk and pounce!
+
+### 5. Automatic Window Ledge Sitting, Climbing & Parachute Escape
+- Real-time window title bar detection using `DwmGetWindowAttribute(DWMWA_EXTENDED_FRAME_BOUNDS)`.
+- Cato approaches window borders, climbs up vertically, and lounges on the upper title bar.
+- Moves synchronously with application windows during dragging and resizing.
+- **Emergency Parachute Descent**: If an app window is closed or minimized while Cato is perched on top, Cato instantly blossoms its parachute, lets out an alert meow/jump sound with a surprised expression (🙀), glides safely down to the taskbar floor, and curls up to sit comfortably.
+- **Always-On-Top Guarantee**: Unbreakable `HWND_TOPMOST` elevation ensures Cato is never buried by foreground apps.
+
+### 6. Emotion & Reactive Expression System
+- Centralized `EmotionController` with 7 reactive emotional states:
+  - `Happy`: Purring, heart particles `♥` on petting or treats.
+  - `Curious`: Head tilt, question marks `?` observing nearby cursor or toys.
+  - `Sleepy`: Gentle micro-breathing with `Zzz` particles during late hours or idling.
+  - `Excited`: Sparkles `✨` during cursor sprints and toy chases.
+  - `Annoyed`: Pouting expression `😾` if yanked or dragged too fast.
+  - `Relaxed`: Musical notes `♪` during calm resting.
+  - `Surprised`: Exclamation `!` on sudden movements or parachute deployment.
+
+### 7. 32-Pose Pixel Artwork & 6 Cat Breeds
+- **32 Authentic Pixel-Art Poses**: Detailed 48x64 sprite sheet rendered with nearest-neighbor crispness.
+- **6 Hand-Crafted Breeds**:
+  1. `Classic Cato`: Silver-grey and white tabby with pastel pink ears and cheek blush.
+  2. `Ginger Tabby`: Warm orange tabby with amber markings.
+  3. `Tuxedo`: Sophisticated black coat with crisp white bib and paws.
+  4. `Calico`: Tri-color white, ginger, and black patches.
+  5. `Midnight Black`: Sleek onyx black with glowing golden eyes.
+  6. `Siamese`: Cream coat with chocolate seal points and striking blue eyes.
+- **Custom Skin PNG Importer**: Drop any custom 48x64 PNG sprite sheet into `%APPDATA%\Cato\skins\` to bring your own cat to life!
+
+### 8. Modern Glass Acrylic Settings Interface
+- Frosted dark obsidian glass card design with 1px specular reflection rim and Windows 11 Acrylic / Mica backdrop support.
+- **11 Categorized Settings Tabs**:
+  `General`, `Behavior`, `Cursor Chase`, `Toy Play`, `Emotions`, `Skins & Looks`, `Day & Night`, `Sounds`, `Timer & Breaks`, `Update Center`, and `Advanced`.
+- **Bidirectional Live Sync**: Every toggle, slider, or mode changed in the System Tray or GUI updates immediately in real time.
+
+### 9. Complete Update Center
+- Direct GitHub Releases API integration with semantic version comparison (`v1.3.1`) and verified `SHA256SUMS.txt` integrity checks.
+- Live animated download progress bar with 120ms UI refresh timer.
+- Safe automated installer launching and seamless background updater helper.
+
+### 10. Multi-Monitor & Dual-Screen Support
+- Full virtual screen coordinate traversal (`SM_XVIRTUALSCREEN`, `SM_CXVIRTUALSCREEN`).
+- Dynamic work area floor detection (`getDesktopFloorAt`) anchors Cato smoothly to each display's taskbar without hitting artificial boundary walls.
+
+### 11. 20-20-20 Vision Health Reminders
+- Speech bubble notification featuring Cato peeking over the card:
+  *"You've been working for a while. Look at something 20 feet away for 20 seconds."*
+- `Take Break` starts an active 20-second countdown with emerald progress bar and harmonic chime.
+- `Later` postpones the reminder by 5 minutes.
+
+---
+
+## Download & Installation
+
+### Option 1: Windows Installer (Recommended)
+1. Download **`Cato-v1.3.1-Setup-x64.exe`** from [Releases](https://github.com/cathaxor/cato/releases).
+2. Run the installer.
+3. Launch Cato from the desktop shortcut or Start Menu.
+
+### Option 2: Portable ZIP
+1. Download **`Cato-v1.3.1-Portable-x64.zip`** from [Releases](https://github.com/cathaxor/cato/releases).
+2. Extract the ZIP into any folder of your choice.
+3. Double-click **`Cato.exe`**. Zero installation or admin rights required!
+
+---
+
+## Release Checksums (SHA-256)
+
+| Artifact File | Size | SHA-256 Checksum |
+| :--- | :---: | :--- |
+| **`Cato-v1.3.1-Setup-x64.exe`** | 2,917.7 KB | `7C1147527822A57212E064C17B63FCA26C5B32F992262E8B3D9BC087AEE558C0` |
+| **`Cato-v1.3.1-Portable-x64.zip`** | 784.0 KB | `F4FF872720E9E845274493A85B91D28CDEBAEBBC06D7FB8C9546847277D95427` |
+| **`Cato.exe`** | 1,194.0 KB | `D816B271C2577D566FEAAC30CFEE574BACF9BC67DF6480359B692A321A5819D0` |
+
+---
+
+## Building from Source
+
+### Prerequisites
+- Windows 10 or Windows 11 (64-bit)
+- Visual Studio 2022 with Desktop Development with C++ (MSVC v143+)
+- CMake 3.20 or newer
+- Inno Setup 6 (optional, for compiling the setup installer)
+
+### Build Commands
+```powershell
+# 1. Clone repository
+git clone https://github.com/cathaxor/cato.git
+cd cato
+
+# 2. Configure with CMake (64-bit MSVC Static Runtime)
+cmake -B build -S . -G "Visual Studio 17 2022" -A x64
+
+# 3. Build Release binary
+cmake --build build --config Release
+
+# Output executable: build\bin\Cato.exe
+```
+
+---
+
+## Configuration & Customization
+
+Cato stores all preferences cleanly in `%APPDATA%\Cato\`:
+- **`settings.json`**: Persistent JSON configuration.
+- **`sounds\`**: Place custom `.wav` sound files (`meow.wav`, `purr.wav`, `chirp.wav`, `swat.wav`, `jump.wav`, `hiss.wav`, `snore.wav`, `reminder.wav`).
+- **`skins\`**: Place custom 48x64 PNG sprite sheets.
+- **`updates\`**: Staged update packages and updater helpers.
+- **`cato.log`**: Diagnostics and event log.
+
+---
+
+## License
+
+Distributed under the **MIT License**. See `LICENSE` for details.
+
+Developed with ❤️ by **Abdur Rahaman Abdulla (CatHaxor)**  
 Website: [cathaxor.com](https://cathaxor.com) • GitHub: [@cathaxor](https://github.com/cathaxor)

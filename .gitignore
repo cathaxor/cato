@@ -1,0 +1,29 @@
+# Build directories
+build/
+out/
+x64/
+Debug/
+Release/
+.vs/
+
+# Packaged outputs & scratch artifacts
+dist/
+installer_output/
+release/
+scratch/
+verification_screenshots/
+backup_checkpoint_*/
+
+# Compiled binaries & IDE artifacts
+*.exe
+*.dll
+*.pdb
+*.obj
+*.lib
+*.exp
+*.ilk
+*.log
+*.zip
+*.user
+*.suo
+*.aps
